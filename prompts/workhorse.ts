@@ -1,7 +1,7 @@
 // Analyst (Workhorse): completes each step, and fixes work Examiner (Devil's Advocate) sends back.
 import type { Schema } from "@/lib/schema";
 import type { Brief, Deliverable, EventInput, Issue, Plan, Step } from "@/lib/types";
-import { money } from "@/lib/validators";
+import { MIN_RESERVE_PCT, money } from "@/lib/validators";
 import { RULES, TEAM, briefBlock, eventBlock, planBlock } from "./shared";
 
 export const WORKHORSE_SYSTEM = `${TEAM}
@@ -36,7 +36,10 @@ Produce the ${step.deliverable.toUpperCase()}.`;
 export function fixPrompt(deliverables: Deliverable[], issues: Issue[], input: EventInput, brief: Brief, plan: Plan, today: string): string {
   const names = deliverables.map((d) => d.toUpperCase()).join(", ");
   const list = issues.map((i) => `- [${i.severity}] (${i.deliverable}) ${i.message} → Fix: ${i.fix}`).join("\n");
-  const exact = deliverables.includes("budget") ? `\nReminder: budget lines + reserve must equal exactly ${input.budget}.` : "";
+  const minReserve = Math.ceil((input.budget * MIN_RESERVE_PCT) / 100);
+  const exact = deliverables.includes("budget")
+    ? `\nReminder: budget lines + reserve must equal exactly ${input.budget}. The reserve is ${plan.budget.reserve} now and must stay at ${minReserve} or more: never remove it to pay for a fix.`
+    : "";
   return `${eventBlock(input, today)}
 
 ${briefBlock(brief)}

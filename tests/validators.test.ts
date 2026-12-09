@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventInput, Plan } from "@/lib/types";
-import { checkBudget, checkChecklist, checkPlan, checkSchedule, repairPlan, validateInput } from "@/lib/validators";
+import { budgetTotal, checkBudget, checkChecklist, checkPlan, checkSchedule, holdBudget, repairPlan, validateInput } from "@/lib/validators";
 
 const TODAY = "2026-12-09";
 const input: EventInput = { eventType: "College tech fest", date: "2027-01-20", budget: 100000, guests: 300, currency: "INR" };
@@ -106,5 +106,48 @@ describe("repairPlan safety net", () => {
     const blockers = checkPlan(fixed, input, hours, TODAY).issues.filter((i) => i.severity === "blocker");
     expect(blockers).toEqual([]);
     expect(fixed.budget.lines.reduce((s, l) => s + l.amount, 0) + fixed.budget.reserve).toBe(input.budget);
+  });
+});
+
+describe("holdBudget (runs after every budget fix)", () => {
+  // the case seen in a live run: food raised, reserve deleted, ₹3,750 over a ₹25,000 budget
+  const prev = {
+    lines: [
+      { category: "Food & cake", amount: 12375, notes: "" },
+      { category: "Decorations", amount: 5000, notes: "" },
+      { category: "Games & prizes", amount: 5125, notes: "" },
+    ],
+    reserve: 2500,
+  };
+  const fix = {
+    lines: [
+      { category: "Food & cake", amount: 16125, notes: "" },
+      { category: "Decorations", amount: 6500, notes: "" },
+      { category: "Games & prizes", amount: 6125, notes: "" },
+    ],
+    reserve: 0,
+  };
+
+  it("puts the reserve back to 5% and takes the overspend from lines the fix didn't raise", () => {
+    const fixNoRaise = { ...fix, lines: fix.lines.map((l) => (l.category === "Food & cake" ? l : { ...l, amount: prev.lines.find((p) => p.category === l.category)!.amount })) };
+    const { budget, note } = holdBudget(fixNoRaise, prev, 25000, "INR");
+    expect(budgetTotal(budget)).toBe(25000);
+    expect(budget.reserve).toBeGreaterThanOrEqual(1250);
+    expect(budget.lines.find((l) => l.category === "Food & cake")!.amount).toBe(16125); // the fix survives
+    expect(note).toMatch(/Budget guard/);
+  });
+
+  it("falls back to trimming every line when untouched lines are not enough", () => {
+    const { budget } = holdBudget(fix, prev, 25000, "INR");
+    expect(budgetTotal(budget)).toBe(25000);
+    expect(budget.reserve).toBeGreaterThanOrEqual(1250);
+    expect(budget.lines.every((l) => l.amount > 0)).toBe(true);
+  });
+
+  it("moves unallocated money into the reserve and leaves a correct fix alone", () => {
+    const under = holdBudget({ lines: prev.lines, reserve: 1000 }, prev, 25000, "INR");
+    expect(budgetTotal(under.budget)).toBe(25000);
+    expect(under.budget.reserve).toBe(2500);
+    expect(holdBudget(prev, prev, 25000, "INR").note).toBeNull();
   });
 });
