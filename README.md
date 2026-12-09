@@ -5,7 +5,7 @@
 <p>
   <a href="https://quorum-trio.vercel.app/app"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app%2Fapp-111?logo=vercel&logoColor=white"></a>
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="64 tests passing" src="https://img.shields.io/badge/tests-64%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="68 tests passing" src="https://img.shields.io/badge/tests-68%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
   <img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/a11y-Lighthouse%20100-2ea44f?logo=lighthouse&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
@@ -23,7 +23,7 @@
 
 ## At a glance
 
-| 3 agents | 237–383 | 7–9 | 100% | 64 · 85% | 100 |
+| 3 agents | 237–383 | 7–9 | 100% | 68 · 85% | 100 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | Chair, Analyst, Examiner, each with its official role | rule checks per plan, run in code (live runs) | model calls for a whole plan | of finished plans add up to the rupee with a ≥5% reserve | tests · line coverage, run in CI | Lighthouse accessibility, best practices and SEO |
 
@@ -52,8 +52,8 @@
 | **Code quality** | Strict TypeScript, ESLint, Prettier, small single-purpose modules (no file over ~310 lines): plan rules split into [`lib/rules/`](lib/rules/), stream parsing and log text in a pure, tested [`lib/plan-stream.ts`](lib/plan-stream.ts), one file per results tab, named limits, `npm run check`, green [CI](.github/workflows/ci.yml) on every push |
 | **Security** | Server-only key handling, a same-origin CSP and security headers, request size and type limits, input validated twice, an injection guard on user text, rate limiting, `npm audit` in CI: [Security](#security) · [SECURITY.md](SECURITY.md) |
 | **Efficiency** | Rule checks cost zero tokens, compact prompts, per-step output caps, one fix pass per round, token-aware model routing, a replay cache, a code-split UI: [Performance and efficiency](#performance-and-efficiency) |
-| **Testing** | 64 tests in 9 suites, 85% line coverage of the engine, prompts, API and stream client, all in CI: [Testing](#testing) |
-| **Accessibility** | Lighthouse 100 on both pages, labelled inputs, keyboard tabs, a live region for the agent log, reduced motion: [Accessibility](#accessibility) |
+| **Testing** | 68 tests in 10 suites (engine, prompts, API, model client, stream client and UI components), 85% line coverage, all in CI: [Testing](#testing) |
+| **Accessibility** | Lighthouse 100 on both pages, automated axe checks on the UI components in the test suite (zero violations), labelled inputs, keyboard tabs, a live region for the agent log, reduced motion: [Accessibility](#accessibility) |
 
 ## The challenge
 
@@ -263,12 +263,13 @@ The landing page's performance score is held back by its intro animation, which 
 
 ## Testing
 
-`npm test` runs **64 tests in 9 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
+`npm test` runs **68 tests in 10 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
 
 | Suite | Tests | What it checks |
 | --- | :-: | --- |
 | [`validators.test.ts`](tests/validators.test.ts) | 17 | Input validation, every rule check, the safety repair, the budget guard (a replay of a live run where a fix deleted the reserve) and the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent) |
 | [`prompts.test.ts`](tests/prompts.test.ts) | 7 | Every agent prompt: roles, the `<event>` injection guard, earlier work passed to later steps, exact totals and the minimum reserve in fix prompts, strict response schemas |
+| [`ui.test.tsx`](tests/ui.test.tsx) | 4 | UI components in a simulated browser: the agent room's live region and role labels, results tabs with arrow keys and one visible panel, every export button, the model badge; each checked with axe-core for accessibility violations |
 | [`helpers.test.ts`](tests/helpers.test.ts) | 6 | Model output parsing and export helpers |
 | [`route.test.ts`](tests/route.test.ts) | 6 | `POST /api/plan`: 415 / 413 / 400 rejections, validation, NDJSON streaming, cache replay, the rate limit, a client disconnecting mid-stream |
 | [`groq.test.ts`](tests/groq.test.ts) | 11 | The Groq client with a mocked network: the model chain, primary model, fallback on a rate limit, hand-off to the extra model on daily limits, fail fast on a bad key or a daily limit, retry-hint parsing, the request shape (low reasoning, no reasoning text) and its self-healing fallback |
@@ -292,11 +293,11 @@ Full details in [SECURITY.md](SECURITY.md).
 
 ## Accessibility
 
-Lighthouse scores both pages **100** for accessibility. Inputs are labelled, errors are announced with `role="alert"`, results tabs are keyboard-navigable with the arrow keys, the agent log is an `aria-live` region, focus moves to the result, focus rings are visible, a skip link jumps to the content, motion respects `prefers-reduced-motion`, and there's a print stylesheet for the plan.
+Lighthouse scores both pages **100** for accessibility, and the test suite runs **axe-core** on the agent room, results view and model badge (zero violations). Inputs are labelled, errors are announced with `role="alert"`, results tabs are keyboard-navigable with the arrow keys, the agent log is an `aria-live` region, focus moves to the result, focus rings are visible, a skip link jumps to the content, motion respects `prefers-reduced-motion`, and there's a print stylesheet for the plan.
 
 ## How it was built (with AI)
 
-Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–22) is in [PROMPTS.md](PROMPTS.md).
+Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–23) is in [PROMPTS.md](PROMPTS.md).
 
 1. **Plan first.** The problem statement went in together with the judging rubric. The first prompt asked for a requirement checklist, an approach with a twist, and a timed plan. "Check maths in code, not with the model" came from there.
 2. **Engine before UI.** Types, rule checks, agent prompts, the orchestrator and a streaming API were built and tested end to end with offline agents before any screen existed.
@@ -323,7 +324,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` · `npm start` | Production build and server |
-| `npm test` | 64 tests |
+| `npm test` | 68 tests |
 | `npm run test:coverage` | Tests with a coverage report |
 | `npm run check` | Lint + typecheck + Prettier check + tests (what CI runs, minus the build) |
 | `npm run format` | Format the code with Prettier |
@@ -341,7 +342,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | App | Next.js 16 (App Router, streaming route handler), React 19, TypeScript (strict), Tailwind CSS v4 |
 | AI | Groq `openai/gpt-oss-120b` → `openai/gpt-oss-20b` → `qwen/qwen3.8-27b`, JSON-schema output; offline rule-based agents as the last resort |
-| Quality | Vitest with V8 coverage, ESLint, Prettier, GitHub Actions |
+| Quality | Vitest with V8 coverage, React Testing Library + axe-core, ESLint, Prettier, GitHub Actions |
 | Landing | GSAP ScrollTrigger, Lenis, a hand-written WebGL shader |
 | Hosting | Vercel |
 
@@ -356,7 +357,7 @@ lib/                 orchestrator, plan-stream (stream reader + log text), Groq/
 lib/rules/           units, input validation, normalising model output, rule checks, guards, safety repair
 lib/agents/          model-backed and offline versions of the three agents (one shared interface)
 prompts/             Chair, Analyst and Examiner prompts + JSON response schemas
-tests/               9 Vitest suites
+tests/               10 Vitest suites (including UI tests with axe-core)
 docs/                demo.gif and screenshots used in this README
 public/brand/        landing photos
 ```

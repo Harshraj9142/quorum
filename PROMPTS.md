@@ -33,6 +33,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 20 | Code quality pass | Rules split into modules, pure stream client, Planner slimmed, 57 tests |
 | 21 | Efficiency pass | Fail fast on daily limits, stop on disconnect, lean responses, 62 tests |
 | 22 | A third model | qwen3.8-27b takes over when both gpt-oss daily quotas are used up |
+| 23 | UI and accessibility tests | Components tested in a simulated browser and checked with axe-core, 68 tests |
 
 ---
 
@@ -296,6 +297,16 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 > **Done when:** with both gpt-oss models at their daily limit, a real run stays fully on AI models.
 
 **Produced:** the account's model list (fetched without printing the key) showed `qwen/qwen3.8-27b` alongside the two gpt-oss models. A test call confirmed it returns valid JSON in strict JSON-schema mode, with its own limits. The client now builds a chain: `GROQ_MODEL`, then `GROQ_FALLBACK_MODEL` (now comma-separated), then `GROQ_EXTRA_MODELS` (default `qwen/qwen3.8-27b`, empty to turn off). Two new tests (the chain, and the hand-off on daily limits). A real run with both gpt-oss models exhausted finished fully on AI models in 26 s, budget exactly ₹70,000. 64 tests pass.
+
+---
+
+## 23. UI and accessibility tests
+
+> **Goal:** Test the UI itself, not only the engine, and check accessibility automatically on every run.
+> **Requirements:** render the real components in a simulated browser; test behaviour a user relies on (live announcements, keyboard tabs, exports); run axe-core on each and fail on any violation.
+> **Done when:** the UI tests pass with zero axe violations, in CI.
+
+**Produced:** [`tests/ui.test.tsx`](tests/ui.test.tsx) with React Testing Library, jsdom and axe-core. It checks that the agent room is a polite live region that announces each agent's name and official role, that the results tabs move with the arrow keys and show one panel at a time with the exact budget line, that every export button is present, and that the model badge reads correctly. axe-core reports zero violations on all three components (colour contrast is left to Lighthouse, since jsdom can't compute colours). 68 tests pass.
 
 ---
 
