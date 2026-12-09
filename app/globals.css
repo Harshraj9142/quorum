@@ -269,3 +269,216 @@ body::after {
     box-shadow: none !important;
   }
 }
+
+/* ───────────────────────── Agent room ───────────────────────── */
+.agent-card {
+  position: relative;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s;
+}
+.agent-card[aria-current="step"] {
+  border-color: color-mix(in oklab, var(--agent) 60%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--agent) 30%, transparent),
+    0 12px 40px -12px color-mix(in oklab, var(--agent) 55%, transparent);
+  transform: translateY(-2px);
+}
+.agent-card[aria-current="step"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 16px 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--agent), transparent);
+  background-size: 200% 100%;
+  animation: sweep 1.4s linear infinite;
+}
+.agent-avatar-active {
+  animation: halo 1.6s ease-in-out infinite;
+}
+.log-progress {
+  background: linear-gradient(90deg, transparent, var(--color-mastermind), var(--color-workhorse), var(--color-devil), transparent);
+  background-size: 200% 100%;
+  animation: sweep 1.6s linear infinite;
+}
+.log-row {
+  border-left: 2px solid transparent;
+}
+.log-row[data-kind="brief"] {
+  border-left-color: var(--color-mastermind);
+}
+.log-row[data-kind="done"],
+.log-row[data-kind="fixed"] {
+  border-left-color: var(--color-workhorse);
+}
+.log-row[data-kind="flag"],
+.log-row[data-kind="sendback"] {
+  border-left-color: var(--color-devil);
+}
+.log-row[data-kind="pass"] {
+  border-left-color: var(--color-rise);
+}
+.log-row.is-final {
+  background: color-mix(in oklab, var(--color-rise) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-rise) 30%, transparent);
+}
+.kind-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+@keyframes sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes halo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--agent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklab, var(--agent) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-card[aria-current="step"]::after,
+  .agent-avatar-active,
+  .log-progress {
+    animation: none;
+  }
+}
+
+/* ───────────────────────── PDF report (components/results/PlanReport.tsx) ───────────────────────── */
+.plan-report {
+  display: none;
+}
+@media print {
+  body.printing-report > *:not(.plan-report) {
+    display: none !important;
+  }
+  body.printing-report::before,
+  body.printing-report::after {
+    display: none !important;
+  }
+  body.printing-report .plan-report {
+    display: block !important;
+  }
+  html:has(body.printing-report) {
+    color-scheme: light;
+    background: #fff !important;
+  }
+}
+.plan-report {
+  font-family: var(--font-sans);
+  color: #16181d;
+  font-size: 10.5pt;
+  line-height: 1.45;
+}
+.plan-report h1 {
+  margin: 4pt 0 6pt;
+  font-size: 24pt;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.plan-report h2 {
+  margin: 18pt 0 6pt;
+  padding-bottom: 4pt;
+  border-bottom: 1.5pt solid #16181d;
+  font-size: 13pt;
+  break-after: avoid;
+}
+.plan-report h3 {
+  margin: 10pt 0 4pt;
+  font-size: 11pt;
+}
+.report-kicker {
+  font-family: var(--font-mono);
+  font-size: 8pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #2f7c86;
+}
+.report-meta {
+  color: #555;
+}
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6pt;
+  margin-top: 10pt;
+}
+.report-stats div {
+  padding: 6pt 8pt;
+  border: 1pt solid #ddd;
+  border-radius: 6pt;
+  font-size: 8.5pt;
+  color: #555;
+}
+.report-stats b {
+  display: block;
+  font-size: 15pt;
+  color: #16181d;
+}
+.plan-report table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plan-report th {
+  padding: 4pt 6pt;
+  border-bottom: 1pt solid #ccc;
+  text-align: left;
+  font-size: 8pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #666;
+}
+.plan-report td {
+  padding: 5pt 6pt;
+  border-bottom: 0.5pt solid #e5e5e5;
+  vertical-align: top;
+}
+.plan-report tr {
+  break-inside: avoid;
+}
+.plan-report .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.plan-report .nowrap {
+  white-space: nowrap;
+}
+.plan-report .check {
+  width: 18pt;
+  text-align: center;
+}
+.plan-report .report-total td {
+  border-top: 1.5pt solid #16181d;
+  border-bottom: 0;
+  font-weight: 600;
+}
+.report-note {
+  display: block;
+  font-size: 9pt;
+  color: #666;
+}
+.plan-report ul {
+  margin: 0;
+  padding-left: 14pt;
+}
+.plan-report li {
+  margin: 3pt 0;
+}
+.report-foot {
+  margin-top: 20pt;
+  padding-top: 6pt;
+  border-top: 0.5pt solid #ccc;
+  font-size: 8pt;
+  color: #777;
+}

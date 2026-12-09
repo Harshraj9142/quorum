@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { LogEntry } from "@/lib/plan-stream";
 import type { AgentName } from "@/lib/types";
 
@@ -94,11 +94,15 @@ export default function AgentRoom({
           return (
             <div
               key={key}
-              className={`card p-4 transition ${isActive ? "border-paper/30" : ""}`}
+              className="card agent-card p-4"
+              style={{ "--agent": `var(--color-${key})` } as CSSProperties}
               aria-current={isActive ? "step" : undefined}
             >
               <div className="flex items-center gap-3">
-                <span className={`grid h-9 w-9 place-items-center rounded-full ${a.ring} font-medium text-night`} aria-hidden>
+                <span
+                  className={`grid h-9 w-9 place-items-center rounded-full ${a.ring} font-medium text-night ${isActive ? "agent-avatar-active" : ""}`}
+                  aria-hidden
+                >
                   {a.letter}
                 </span>
                 <div className="min-w-0">
@@ -121,9 +125,10 @@ export default function AgentRoom({
         })}
       </div>
 
+      <div className={`mt-3 h-0.5 rounded-full ${phase === "running" ? "log-progress" : "bg-transparent"}`} aria-hidden />
       <ol
         ref={listRef}
-        className="card mt-3 max-h-[440px] space-y-1 overflow-y-auto p-3 sm:p-4"
+        className="card mt-2 max-h-[440px] space-y-1.5 overflow-y-auto p-3 sm:p-4"
         aria-live="polite"
         aria-label="Agent activity log"
       >
@@ -145,7 +150,10 @@ const LogRow = memo(function LogRow({ entry }: { entry: LogEntry }) {
   const a = AGENTS[entry.agent];
   const quiet = entry.kind === "status";
   return (
-    <li className={`rise-in flex gap-3 rounded-lg px-2 py-2 ${quiet ? "" : "bg-night/40"}`}>
+    <li
+      data-kind={entry.kind}
+      className={`log-row rise-in flex gap-3 rounded-lg px-2.5 py-2 ${quiet ? "" : "bg-night/40"} ${entry.kind === "pass" && entry.title.startsWith("Signed off") ? "is-final" : ""}`}
+    >
       <span
         className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium ${quiet ? `border border-line ${a.color}` : `${a.ring} text-night`}`}
         aria-hidden
@@ -159,7 +167,7 @@ const LogRow = memo(function LogRow({ entry }: { entry: LogEntry }) {
           </span>
           {!quiet && (
             <span
-              className={`mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}
+              className={`kind-pill mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}
             >
               {KIND_LABEL[entry.kind]}
             </span>

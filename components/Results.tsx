@@ -6,6 +6,7 @@ import type { FinalResult } from "@/lib/types";
 import { money } from "@/lib/validators";
 import BudgetPanel from "./results/BudgetPanel";
 import ChecklistPanel from "./results/ChecklistPanel";
+import PlanReport from "./results/PlanReport";
 import ReviewPanel from "./results/ReviewPanel";
 import RisksPanel from "./results/RisksPanel";
 import SchedulePanel from "./results/SchedulePanel";
@@ -55,6 +56,19 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
     const next = (i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
     setTab(tabs[next].id);
     document.getElementById(`tab-${tabs[next].id}`)?.focus();
+  }
+
+  /** Prints only the report (see PlanReport), titled so "Save as PDF" suggests a sensible file name. */
+  function downloadPdf() {
+    const previousTitle = document.title;
+    document.title = `${brief.title} · Quorum plan`;
+    document.body.classList.add("printing-report");
+    const restore = () => {
+      document.body.classList.remove("printing-report");
+      document.title = previousTitle;
+    };
+    window.addEventListener("afterprint", restore, { once: true });
+    window.print();
   }
 
   async function copy() {
@@ -117,6 +131,7 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
         {modeLabel} · {stats.modelCalls} model call{stats.modelCalls === 1 ? "" : "s"} · {(stats.ms / 1000).toFixed(1)}s
       </p>
 
+      <PlanReport result={result} />
       <div className="mt-8 flex flex-wrap gap-2 no-print">
         <button className="btn btn-primary btn-sm" onClick={() => download(`${slug(brief.title)}.ics`, buildIcs(result), "text/calendar")}>
           Add to calendar (.ics)
@@ -124,8 +139,8 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
         <button className="btn btn-ghost btn-sm" onClick={copy}>
           {copied ? "Copied ✓" : "Copy as text"}
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>
-          Print / save PDF
+        <button className="btn btn-primary btn-sm" onClick={downloadPdf}>
+          Download PDF report
         </button>
         <button
           className="btn btn-ghost btn-sm"

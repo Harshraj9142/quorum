@@ -49,10 +49,13 @@ export default function AppPage() {
                 ))}
               </ul>
               <div className="rise-in no-print mt-10 [animation-delay:320ms]">
-                <Link href="/" className="btn btn-primary h-14 px-8 text-lg shadow-lg shadow-black/30">
+                <Link
+                  href="/"
+                  className="btn btn-primary h-16 rounded-xl px-10 text-xl shadow-xl shadow-black/40 transition-transform hover:-translate-y-0.5"
+                >
                   See the landing page <span aria-hidden>→</span>
                 </Link>
-                <p className="mt-3 text-sm text-ash">You will be amazed.</p>
+                <p className="mt-3 text-base text-ash">You will be amazed.</p>
               </div>
             </>
           }

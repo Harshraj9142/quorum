@@ -64,7 +64,7 @@ describe("Results (checked plan)", () => {
 
   it("offers every export", async () => {
     render(<Results result={await plan()} fixes={[]} />);
-    for (const name of [/Add to calendar/, /Copy as text/, /Print/, /Download JSON/])
+    for (const name of [/Add to calendar/, /Copy as text/, /Download PDF report/, /Download JSON/])
       expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 });
