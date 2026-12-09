@@ -10,6 +10,7 @@
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="51 tests passing" src="https://img.shields.io/badge/tests-51%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
@@ -298,3 +299,7 @@ public/brand/        landing photos
 - ✅ Working: the full three-agent loop with live streaming, rule checks, AI review, send-back and re-verification, the budget and checklist guards, exports and the offline fallback.
 - ⚠️ Costs are model estimates, not live vendor quotes. Plans cover single-day events.
 - ⏱️ A plan takes about 20–90 seconds depending on Groq's per-minute token limits (the live run above took 19.8 s). The agent room shows progress the whole time.
+
+## License
+
+[MIT](LICENSE) © 2026 Harsh Raj. The landing page photos in `public/brand/` come from the pre-event template (see [What was built before the event](#what-was-built-before-the-event)) and are not covered by this license.
