@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import type { EventInput, Plan } from "@/lib/types";
+import { checkBudget, checkChecklist, checkPlan, checkSchedule, repairPlan, validateInput } from "@/lib/validators";
+
+const TODAY = "2026-12-09";
+const input: EventInput = { eventType: "College tech fest", date: "2027-01-20", budget: 100000, guests: 300, currency: "INR" };
+const hours = { startTime: "09:00", endTime: "18:00" };
+
+const goodPlan: Plan = {
+  schedule: [
+    { start: "09:00", end: "10:00", title: "Registration", owner: "Volunteer lead", notes: "" },
+    { start: "10:00", end: "13:00", title: "Competitions", owner: "Coordinators", notes: "" },
+    { start: "13:00", end: "14:00", title: "Lunch", owner: "Caterer", notes: "" },
+    { start: "14:00", end: "18:00", title: "Finals and prizes", owner: "Host", notes: "" },
+  ],
+  budget: {
+    lines: [
+      { category: "Venue", amount: 30000, notes: "" },
+      { category: "Food", amount: 45000, notes: "" },
+      { category: "Prizes", amount: 15000, notes: "" },
+    ],
+    reserve: 10000,
+  },
+  checklist: [
+    { task: "Book the venue", due: "2026-12-20", category: "Venue", owner: "Host" },
+    { task: "Confirm food order with caterer", due: "2027-01-10", category: "Food", owner: "Host" },
+    { task: "Buy prizes and trophies", due: "2027-01-12", category: "Prizes", owner: "Treasurer" },
+    { task: "Send reminders", due: "2027-01-18", category: "Guests", owner: "Host" },
+    { task: "Final walkthrough", due: "2027-01-19", category: "Logistics", owner: "Host" },
+  ],
+};
+
+describe("validateInput", () => {
+  it("accepts a valid event", () => {
+    expect(validateInput({ ...input }, TODAY).ok).toBe(true);
+  });
+  it("rejects a past date", () => {
+    const r = validateInput({ ...input, date: "2026-12-01" }, TODAY);
+    expect(r.ok).toBe(false);
+  });
+  it("rejects zero guests and negative budget", () => {
+    expect(validateInput({ ...input, guests: 0 }, TODAY).ok).toBe(false);
+    expect(validateInput({ ...input, budget: -5 }, TODAY).ok).toBe(false);
+  });
+  it("rejects impossible calendar dates", () => {
+    expect(validateInput({ ...input, date: "2027-02-30" }, TODAY).ok).toBe(false);
+  });
+});
+
+describe("rule checks", () => {
+  it("passes a correct plan with no blockers or majors", () => {
+    const r = checkPlan(goodPlan, input, hours, TODAY);
+    expect(r.issues.filter((i) => i.severity !== "minor")).toEqual([]);
+    expect(r.count).toBeGreaterThan(10);
+  });
+
+  it("catches overspending", () => {
+    const b = { ...goodPlan.budget, lines: [...goodPlan.budget.lines, { category: "DJ", amount: 20000, notes: "" }] };
+    const ids = checkBudget(b, input).issues.map((i) => i.check);
+    expect(ids).toContain("budget-over");
+  });
+
+  it("catches a missing contingency reserve", () => {
+    const b = { lines: [{ category: "Venue", amount: 100000, notes: "" }], reserve: 0 };
+    expect(checkBudget(b, input).issues.map((i) => i.check)).toContain("budget-reserve");
+  });
+
+  it("catches clashing schedule slots", () => {
+    const s = [...goodPlan.schedule];
+    s[2] = { ...s[2], start: "12:30" }; // lunch now starts before competitions end
+    const issues = checkSchedule(s, hours).issues;
+    expect(issues.some((i) => i.check === "schedule-clash" && i.severity === "blocker")).toBe(true);
+  });
+
+  it("catches slots outside event hours", () => {
+    const s = [...goodPlan.schedule, { start: "18:00", end: "19:00", title: "After party", owner: "Host", notes: "" }];
+    expect(checkSchedule(s, hours).issues.map((i) => i.check)).toContain("schedule-window");
+  });
+
+  it("catches tasks due after the event and overdue tasks", () => {
+    const c = [...goodPlan.checklist, { task: "Print banners", due: "2027-01-25", category: "Printing", owner: "Host" }, { task: "Call sponsor", due: "2026-12-01", category: "Sponsors", owner: "Host" }];
+    const checks = checkChecklist(c, goodPlan.budget, input, TODAY).issues.map((i) => i.check);
+    expect(checks).toContain("checklist-after-event");
+    expect(checks).toContain("checklist-overdue");
+  });
+
+  it("catches budget lines that no task covers", () => {
+    const b = { ...goodPlan.budget, lines: [...goodPlan.budget.lines.slice(0, 2), { category: "Sound and lighting", amount: 15000, notes: "" }] };
+    const issues = checkChecklist(goodPlan.checklist, b, input, TODAY).issues;
+    expect(issues.find((i) => i.check === "checklist-coverage")?.message).toContain("Sound and lighting");
+  });
+});
+
+describe("repairPlan safety net", () => {
+  it("removes every blocker from a broken plan", () => {
+    const broken: Plan = {
+      schedule: [
+        { start: "09:00", end: "11:00", title: "A", owner: "", notes: "" },
+        { start: "10:00", end: "12:00", title: "B", owner: "", notes: "" },
+        { start: "11:30", end: "11:00", title: "C", owner: "", notes: "" },
+      ],
+      budget: { lines: [{ category: "Venue", amount: 90000, notes: "" }, { category: "Food", amount: 60000, notes: "" }], reserve: 0 },
+      checklist: [...goodPlan.checklist, { task: "Late task", due: "2027-03-01", category: "Venue", owner: "" }],
+    };
+    const fixed = repairPlan(broken, input, hours, TODAY);
+    const blockers = checkPlan(fixed, input, hours, TODAY).issues.filter((i) => i.severity === "blocker");
+    expect(blockers).toEqual([]);
+    expect(fixed.budget.lines.reduce((s, l) => s + l.amount, 0) + fixed.budget.reserve).toBe(input.budget);
+  });
+});
