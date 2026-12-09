@@ -4,6 +4,7 @@ import Nav from "@/components/landing/Nav";
 import RunSection from "@/components/landing/RunSection";
 import SmoothScroll from "@/components/landing/SmoothScroll";
 import World from "@/components/landing/World";
+import { preload } from "react-dom";
 import { builtOn, extras, problem, product, type Receipt } from "@/lib/landing";
 
 function ReceiptCard({ label, status, amount, unit, rows }: Receipt) {
@@ -27,6 +28,8 @@ function ReceiptCard({ label, status, amount, unit, rows }: Receipt) {
 }
 
 export default function Home() {
+  // The hero photo is the largest thing on screen: start downloading it with the HTML, before the shader asks for it.
+  preload("/brand/hero.jpg", { as: "image", fetchPriority: "high" });
   return (
     <div className="landing landing-home">
       <Nav />

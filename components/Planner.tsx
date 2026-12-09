@@ -1,11 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { diffDeliverable } from "@/lib/export";
 import type { AgentEvent, AgentName, Budget, ChecklistItem, Currency, Deliverable, FinalResult, Plan, ScheduleItem } from "@/lib/types";
 import { CURRENCIES, money, validateInput } from "@/lib/validators";
 import AgentRoom, { type LogEntry } from "./AgentRoom";
-import Results, { type FixRecord } from "./Results";
+import type { FixRecord } from "./Results";
+
+// The results view (tabs, exports, calendar) is only needed once a plan finishes, so it is split
+// out of the first load. submit() starts fetching it while the agents work.
+const loadResults = () => import("./Results");
+const Results = dynamic(loadResults);
 
 // "today" comes from the browser clock; the server renders without it.
 const noSubscribe = () => () => {};
@@ -106,6 +112,7 @@ export default function Planner({ intro }: { intro: ReactNode }) {
       return;
     }
 
+    void loadResults(); // warm the results chunk; it is ready long before the plan is
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;

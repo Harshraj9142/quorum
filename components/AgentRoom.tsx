@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import type { AgentName } from "@/lib/types";
 
 export interface LogEntry {
@@ -45,11 +45,16 @@ export default function AgentRoom({
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [log.length]);
 
-  const counts = {
-    mastermind: log.filter((l) => l.agent === "mastermind" && l.kind === "brief").length,
-    workhorse: log.filter((l) => l.agent === "workhorse" && (l.kind === "done" || l.kind === "fixed")).length,
-    devil: log.filter((l) => l.agent === "devil" && (l.kind === "flag" || l.kind === "pass")).length,
-  };
+  // One pass over the log, recomputed only when the log changes (not on every activity update).
+  const counts = useMemo(() => {
+    const c = { mastermind: 0, workhorse: 0, devil: 0 };
+    for (const l of log) {
+      if (l.agent === "mastermind" && l.kind === "brief") c.mastermind++;
+      else if (l.agent === "workhorse" && (l.kind === "done" || l.kind === "fixed")) c.workhorse++;
+      else if (l.agent === "devil" && (l.kind === "flag" || l.kind === "pass")) c.devil++;
+    }
+    return c;
+  }, [log]);
 
   return (
     <div className="border-t hairline pt-12 no-print">
@@ -88,35 +93,9 @@ export default function AgentRoom({
       </div>
 
       <ol ref={listRef} className="card mt-3 max-h-[440px] space-y-1 overflow-y-auto p-3 sm:p-4" aria-live="polite" aria-label="Agent activity log">
-        {log.map((entry) => {
-          const a = AGENTS[entry.agent];
-          const quiet = entry.kind === "status";
-          return (
-            <li key={entry.id} className={`rise-in flex gap-3 rounded-lg px-2 py-2 ${quiet ? "" : "bg-night/40"}`}>
-              <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium ${quiet ? `border border-line ${a.color}` : `${a.ring} text-night`}`} aria-hidden>
-                {a.letter}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className={`text-sm leading-snug ${quiet ? "text-ash" : "text-paper"}`}>
-                  <span className="sr-only">
-                    {a.name} ({a.alias}):{" "}
-                  </span>
-                  {!quiet && <span className={`mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}>{KIND_LABEL[entry.kind]}</span>}
-                  {entry.title}
-                </p>
-                {entry.detail && entry.detail.length > 0 && (
-                  <ul className="mt-1.5 space-y-1 border-l border-line pl-3">
-                    {entry.detail.map((d, i) => (
-                      <li key={i} className="text-xs leading-relaxed text-ash">
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </li>
-          );
-        })}
+        {log.map((entry) => (
+          <LogRow key={entry.id} entry={entry} />
+        ))}
         {phase === "running" && (
           <li className="flex items-center gap-2 px-2 py-2 text-xs text-ash">
             <span className="h-1.5 w-1.5 rounded-full bg-paper pulse" aria-hidden /> working…
@@ -126,3 +105,34 @@ export default function AgentRoom({
     </div>
   );
 }
+
+/** One log row. Entries are append-only and never mutated, so memo skips re-rendering earlier rows on each new event. */
+const LogRow = memo(function LogRow({ entry }: { entry: LogEntry }) {
+  const a = AGENTS[entry.agent];
+  const quiet = entry.kind === "status";
+  return (
+    <li className={`rise-in flex gap-3 rounded-lg px-2 py-2 ${quiet ? "" : "bg-night/40"}`}>
+      <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium ${quiet ? `border border-line ${a.color}` : `${a.ring} text-night`}`} aria-hidden>
+        {a.letter}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={`text-sm leading-snug ${quiet ? "text-ash" : "text-paper"}`}>
+          <span className="sr-only">
+            {a.name} ({a.alias}):{" "}
+          </span>
+          {!quiet && <span className={`mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}>{KIND_LABEL[entry.kind]}</span>}
+          {entry.title}
+        </p>
+        {entry.detail && entry.detail.length > 0 && (
+          <ul className="mt-1.5 space-y-1 border-l border-line pl-3">
+            {entry.detail.map((d, i) => (
+              <li key={i} className="text-xs leading-relaxed text-ash">
+                {d}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </li>
+  );
+});

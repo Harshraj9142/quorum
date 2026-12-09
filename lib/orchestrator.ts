@@ -184,13 +184,15 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
   }
 
   // 4. Safety net: hard rule failures never reach the user.
+  // The final check runs once; it is re-run only if the repair changed the plan.
   let repaired = false;
-  if (checkPlan(plan, input, brief, today).issues.some((i) => i.severity === "blocker")) {
+  let finalCheck = checkPlan(plan, input, brief, today);
+  if (finalCheck.issues.some((i) => i.severity === "blocker")) {
     yield { type: "status", agent: "devil", message: "Out of revision rounds with hard failures left: applying the rule-based safety repair." };
     plan = repairPlan(plan, input, brief, today);
     repaired = true;
+    finalCheck = checkPlan(plan, input, brief, today);
   }
-  const finalCheck = checkPlan(plan, input, brief, today);
   ruleChecks += finalCheck.count;
   const finalIds = new Set(finalCheck.issues.map((i) => i.id));
   for (const r of records.values()) {
