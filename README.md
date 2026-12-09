@@ -3,7 +3,7 @@
 > Three AI agents plan your college fest, workshop, birthday or wedding. One plans, one builds, and one tries to break the plan. **No plan ships without a quorum**: the work goes back and forth until the schedule, budget split and checklist actually hold up.
 
 <p>
-  <a href="https://quorum-trio.vercel.app/"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app-111?logo=vercel&logoColor=white"></a>
+  <a href="https://quorum-trio.vercel.app/app"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app%2Fapp-111?logo=vercel&logoColor=white"></a>
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="51 tests passing" src="https://img.shields.io/badge/tests-51%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
@@ -15,7 +15,7 @@
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
-**🔗 Live app: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** · **▶️ Planner: [/app](https://quorum-trio.vercel.app/app)** · **📝 Prompt log: [PROMPTS.md](PROMPTS.md)** · **🤖 Agent prompts: [`prompts/`](prompts/)** · **🔒 [SECURITY.md](SECURITY.md)** · **💼 [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7536304002309873664/)**
+**🔗 Live app: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app)** · **🏠 Landing page: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** · **📝 Prompt log: [PROMPTS.md](PROMPTS.md)** · **🤖 Agent prompts: [`prompts/`](prompts/)** · **🔒 [SECURITY.md](SECURITY.md)** · **💼 [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7536304002309873664/)**
 
 ![Live demo: a birthday party planned on the deployed app. Chair assigns, Analyst delivers, Examiner sends work back, the budget guard steps in, and the plan is signed off with schedule, budget and review log](docs/demo.gif)
 
@@ -73,7 +73,7 @@ In Quorum the three roles have names. The app always shows the official role nex
 
 ## Try it in 60 seconds
 
-1. Open **[quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** and press **Open the app** (or go straight to [/app](https://quorum-trio.vercel.app/app)).
+1. Open **[quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app)** (or start at the [landing page](https://quorum-trio.vercel.app/) and press **Open the app**).
 2. Click an example such as **College tech fest**, or type your own event, then press **Plan my event**.
 3. Watch the **agent room**: Chair assigns, Analyst delivers, Examiner flags problems and sends them back, Analyst fixes them.
 4. When it signs off, open the **Review log** tab to see every issue, which round fixed it and the before → after change. Then press **Add to calendar**.
@@ -189,7 +189,7 @@ The first review sends everything back. Later reviews mainly verify earlier fixe
 | …and sends work back to be fixed | Flagged sections go back with exact instructions; every fix is re-checked by code and verified by the reviewer, for up to 3 reviews | Agent room → "sent back" / "fixed" · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
 | Schedule, budget split, checklist | Timeline, a budget bar and table that add up to the rupee, and a checklist grouped by due date | Results tabs · [`components/results/`](components/results/) |
 | Practical, checked, ready to use | No hard rule failures in a finished plan. Export to calendar (.ics), print/PDF, copy as text, download JSON, tick tasks off (saved in your browser) | Results → action buttons · [`lib/export.ts`](lib/export.ts) |
-| Deployed | Next.js on Vercel, Groq key held on the server only | [quorum-trio.vercel.app](https://quorum-trio.vercel.app/) |
+| Deployed | Next.js on Vercel, Groq key held on the server only | App: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app) · landing: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/) |
 
 ## What makes it different
 
