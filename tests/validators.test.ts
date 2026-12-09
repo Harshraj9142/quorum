@@ -170,8 +170,8 @@ describe("holdChecklist (runs after every checklist fix)", () => {
     { task: "Send invitations to parents", due: "2026-12-11", category: "Logistics", owner: "Host" },
   ];
 
-  it("brings back tasks a fix dropped without being asked (the live-run case)", () => {
-    // Examiner only asked for a volunteer briefing; the fix also lost the first-aid kit and the rain tent.
+  it("brings back tasks a fix dropped without being asked", () => {
+    // Modelled on the tech-fest run: a checklist fix also lost the first-aid kit and the rain tent, which nobody flagged.
     const flagged = [{ message: "Volunteer roles miss child supervision.", fix: "Add a task to brief a volunteer to supervise the children." }];
     const next = [
       ...prev.filter((t) => !/first-aid|rain/.test(t.task)),

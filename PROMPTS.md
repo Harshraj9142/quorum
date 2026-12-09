@@ -154,11 +154,11 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 
 ## 13. Guard the checklist during fixes
 
-> **Goal:** A checklist fix must not quietly delete tasks. In one live run, a fix for "volunteer roles miss child supervision" also removed the first-aid kit and the rain tent, which nobody had flagged.
+> **Goal:** A checklist fix must not quietly delete tasks. In the college tech fest run, a checklist fix also removed tasks the Examiner hadn't flagged, including the first-aid kit and the rain tent.
 > **Requirements:** enforce in code what the fix prompt already says ("Keep everything that was not flagged as it is"). Reworded tasks count as kept. Removals the reviewer asked for, and tasks whose budget line was removed in the same fix, are allowed. Log every restore in the agent room. Add tests.
 > **Done when:** a dropped, unflagged task always comes back, and all tests pass.
 
-**Produced:** `holdChecklist` in [`lib/validators.ts`](lib/validators.ts). It runs after every checklist fix, right after the budget guard, matches tasks by keywords so rewording isn't treated as deleting, restores what was lost and logs "Checklist guard: …". Two tests: a replay of the live run, and one for allowed rewording and removals. 27 tests pass.
+**Produced:** `holdChecklist` in [`lib/validators.ts`](lib/validators.ts). It runs after every checklist fix, right after the budget guard, matches tasks by keywords so rewording isn't treated as deleting, restores what was lost and logs "Checklist guard: …". Two tests: one modelled on that run, and one for allowed rewording and removals. 27 tests pass.
 
 ---
 

@@ -207,7 +207,7 @@ What Examiner caught, and what Analyst changed:
 
 ## Quality, safety and accessibility
 
-- **Tests:** `npm test` runs 27 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (a replay of a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop and the brief sanitiser.
+- **Tests:** `npm test` runs 27 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop and the brief sanitiser.
 - **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP rate limit (6 plans / 10 min), and nothing is stored server-side.
 - **Accessibility:** labelled inputs, errors announced with `role="alert"`, keyboard-navigable tabs (arrow keys), an `aria-live` agent log, focus moved to the result, visible focus rings, reduced-motion support and a print stylesheet.
 
