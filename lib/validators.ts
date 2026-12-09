@@ -339,6 +339,48 @@ export function holdBudget(next: Budget, prev: Budget, total: number, currency: 
   };
 }
 
+/**
+ * Runs after every checklist fix. A fix may reword, re-date or add tasks, but it may not quietly drop a
+ * task nobody flagged (a live run lost its first-aid kit and rain tent this way). A dropped task comes
+ * back unless an issue sent back in this round is about it, or its budget line was removed in the same fix.
+ */
+export function holdChecklist(
+  next: ChecklistItem[],
+  prev: ChecklistItem[],
+  flagged: Pick<Issue, "message" | "fix">[],
+  budget: Budget,
+  prevBudget: Budget,
+): { checklist: ChecklistItem[]; note: string | null } {
+  const kw = (s: string) => new Set(keywords(s));
+  const overlap = (a: Set<string>, b: Set<string>) => {
+    if (!a.size || !b.size) return 0;
+    let shared = 0;
+    for (const w of a) if (b.has(w)) shared++;
+    return shared / Math.min(a.size, b.size);
+  };
+  const nextTasks = next.map((t) => kw(t.task));
+  const asked = flagged.map((i) => kw(`${i.message} ${i.fix}`));
+  const lineNow = new Set(budget.lines.map((l) => l.category.trim().toLowerCase()));
+  const lineBefore = new Set(prevBudget.lines.map((l) => l.category.trim().toLowerCase()));
+
+  const dropped = prev.filter((t) => {
+    const k = kw(t.task);
+    if (nextTasks.some((n) => overlap(k, n) >= 0.5)) return false; // still there, maybe reworded
+    if (asked.some((a) => overlap(k, a) >= 0.6)) return false; // the reviewer raised this task
+    const cat = t.category.trim().toLowerCase();
+    if (lineBefore.has(cat) && !lineNow.has(cat)) return false; // its budget line went in the same fix
+    return true;
+  });
+  const back = dropped.slice(0, Math.max(0, 40 - next.length));
+  if (!back.length) return { checklist: next, note: null };
+
+  const names = back.map((t) => `"${t.task}"`).join(", ");
+  return {
+    checklist: normalizeChecklist([...next, ...back]),
+    note: `Checklist guard: the fix dropped ${back.length} task${back.length > 1 ? "s" : ""} nobody flagged (${names}), so ${back.length > 1 ? "they are" : "it is"} back.`,
+  };
+}
+
 export function repairPlan(plan: Plan, input: EventInput, brief: Pick<Brief, "startTime" | "endTime">, today: string): Plan {
   // Budget: keep the reserve at >= MIN_RESERVE_PCT, scale lines to fit exactly.
   const lines = plan.budget.lines.filter((l) => l.amount > 0);

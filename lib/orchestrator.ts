@@ -9,7 +9,7 @@ import { offlineAgents } from "./agents/offline";
 import type { Agents } from "./agents/types";
 import { activeProvider, modelLabel } from "./llm";
 import type { AgentEvent, AgentName, Brief, Deliverable, EventInput, Issue, IssueRecord, Plan, Risk, Step } from "./types";
-import { checkPlan, holdBudget, money, repairPlan, toMinutes } from "./validators";
+import { checkPlan, holdBudget, holdChecklist, money, repairPlan, toMinutes } from "./validators";
 
 export const ORDER: Deliverable[] = ["schedule", "budget", "checklist"];
 export const MAX_REVIEWS = 3; // first review + up to two fix-and-recheck rounds
@@ -173,10 +173,14 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
     // A budget fix may move money between lines, never drop the reserve below 5% or go over the total.
     const held = revised.budget ? holdBudget(plan.budget, before.budget, input.budget, input.currency) : null;
     if (held?.note) plan = { ...plan, budget: held.budget };
+    // A checklist fix may reword or add tasks, never quietly drop one nobody flagged.
+    const kept = revised.checklist ? holdChecklist(plan.checklist, before.checklist, toFix, plan.budget, before.budget) : null;
+    if (kept?.note) plan = { ...plan, checklist: kept.checklist };
     for (const d of targets) {
       if (revised[d]) yield { type: "fixed", round, deliverable: d, before: before[d], after: plan[d] };
     }
     if (held?.note) yield { type: "status", agent: "devil", message: held.note };
+    if (kept?.note) yield { type: "status", agent: "devil", message: kept.note };
   }
 
   // 4. Safety net: hard rule failures never reach the user.

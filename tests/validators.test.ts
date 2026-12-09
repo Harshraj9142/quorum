@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventInput, Plan } from "@/lib/types";
-import { budgetTotal, checkBudget, checkChecklist, checkPlan, checkSchedule, holdBudget, repairPlan, validateInput } from "@/lib/validators";
+import { budgetTotal, checkBudget, checkChecklist, checkPlan, checkSchedule, holdBudget, holdChecklist, repairPlan, validateInput } from "@/lib/validators";
 
 const TODAY = "2026-12-09";
 const input: EventInput = { eventType: "College tech fest", date: "2027-01-20", budget: 100000, guests: 300, currency: "INR" };
@@ -149,5 +149,54 @@ describe("holdBudget (runs after every budget fix)", () => {
     expect(budgetTotal(under.budget)).toBe(25000);
     expect(under.budget.reserve).toBe(2500);
     expect(holdBudget(prev, prev, 25000, "INR").note).toBeNull();
+  });
+});
+
+describe("holdChecklist (runs after every checklist fix)", () => {
+  const budget = {
+    lines: [
+      { category: "Food & cake", amount: 12000, notes: "" },
+      { category: "Decorations", amount: 5000, notes: "" },
+      { category: "Magician", amount: 3500, notes: "" },
+    ],
+    reserve: 4500,
+  };
+  const prev = [
+    { task: "Order birthday cake and snacks", due: "2026-12-18", category: "Food & cake", owner: "Host" },
+    { task: "Buy balloons and banners", due: "2026-12-17", category: "Decorations", owner: "Host" },
+    { task: "Book the magician", due: "2026-12-12", category: "Magician", owner: "Host" },
+    { task: "Pack a first-aid kit", due: "2026-12-20", category: "Logistics", owner: "Volunteer lead" },
+    { task: "Arrange a rain tent for the terrace", due: "2026-12-19", category: "Logistics", owner: "Host" },
+    { task: "Send invitations to parents", due: "2026-12-11", category: "Logistics", owner: "Host" },
+  ];
+
+  it("brings back tasks a fix dropped without being asked (the live-run case)", () => {
+    // Examiner only asked for a volunteer briefing; the fix also lost the first-aid kit and the rain tent.
+    const flagged = [{ message: "Volunteer roles miss child supervision.", fix: "Add a task to brief a volunteer to supervise the children." }];
+    const next = [
+      ...prev.filter((t) => !/first-aid|rain/.test(t.task)),
+      { task: "Brief a volunteer to supervise the children", due: "2026-12-19", category: "Logistics", owner: "Host" },
+    ];
+    const { checklist, note } = holdChecklist(next, prev, flagged, budget, budget);
+    expect(checklist).toHaveLength(7); // 6 - 2 dropped + 1 new + 2 restored
+    expect(checklist.some((t) => t.task === "Pack a first-aid kit")).toBe(true);
+    expect(checklist.some((t) => t.task === "Arrange a rain tent for the terrace")).toBe(true);
+    expect(note).toContain("2 tasks nobody flagged");
+    expect(checklist.map((t) => t.due)).toEqual([...checklist.map((t) => t.due)].sort());
+  });
+
+  it("allows rewording, removals the reviewer asked for, and tasks whose budget line was removed", () => {
+    const flagged = [{ message: "Sending invitations to parents is redundant: the class group already has them.", fix: "Remove the invitations task." }];
+    const newBudget = { lines: budget.lines.filter((l) => l.category !== "Magician"), reserve: 8000 };
+    const next = [
+      { task: "Order the birthday cake and party snacks", due: "2026-12-18", category: "Food & cake", owner: "Host" }, // reworded
+      { task: "Buy balloons, banners and streamers", due: "2026-12-17", category: "Decorations", owner: "Host" },
+      { task: "Pack first-aid kit and medicines", due: "2026-12-20", category: "Logistics", owner: "Volunteer lead" },
+      { task: "Arrange a rain tent for the terrace", due: "2026-12-19", category: "Logistics", owner: "Host" },
+      // magician task gone with its budget line; invitations removed on request
+    ];
+    const { checklist, note } = holdChecklist(next, prev, flagged, newBudget, budget);
+    expect(note).toBeNull();
+    expect(checklist).toBe(next);
   });
 });
