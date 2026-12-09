@@ -7,7 +7,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Groq gpt-oss-120b" src="https://img.shields.io/badge/Groq-gpt--oss--120b-F55036">
-  <img alt="27 tests passing" src="https://img.shields.io/badge/tests-27%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="34 tests passing" src="https://img.shields.io/badge/tests-34%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
@@ -207,8 +207,9 @@ What Examiner caught, and what Analyst changed:
 
 ## Quality, safety and accessibility
 
-- **Tests:** `npm test` runs 27 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop and the brief sanitiser.
-- **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP rate limit (6 plans / 10 min), and nothing is stored server-side.
+- **Tests:** `npm test` runs 34 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop, the brief sanitiser, the calendar and text exports, the replay cache and the rate limiter. `npm run check` runs lint, typecheck and the tests in one go; Vercel runs a full production build on every push.
+- **Efficiency:** an identical request within 15 minutes is replayed from an in-memory LRU cache with no new model calls, and replays don't count against the rate limit (useful when several people try the same example). Groq calls are routed by remaining tokens between two models. On the client, the results view is code-split and preloaded while the agents work, log rows are memoised, and the landing page preloads its hero image and pauses its canvas animation when it's off screen.
+- **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP sliding-window rate limit (6 new plans / 10 min) that cleans up after itself. Security headers on every response (frame-ancestors, nosniff, referrer and permissions policies, HSTS), no `X-Powered-By`. Nothing is written to disk or a database: finished plans stay only in server memory for 15 minutes so an identical request can be replayed.
 - **Accessibility:** labelled inputs, errors announced with `role="alert"`, keyboard-navigable tabs (arrow keys), an `aria-live` agent log, focus moved to the result, visible focus rings, reduced-motion support and a print stylesheet.
 
 ## How it was built (with AI)
@@ -234,7 +235,8 @@ cd quorum
 npm install
 cp .env.example .env.local   # add your own GROQ_API_KEY (without one it runs on the offline agents)
 npm run dev                  # http://localhost:3000
-npm test                     # 27 tests
+npm test                     # 34 tests
+npm run check                # lint + typecheck + tests
 ```
 
 | Variable | Default | Purpose |

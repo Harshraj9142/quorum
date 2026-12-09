@@ -24,6 +24,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 11 | Submission-ready docs | This log and the README, with diagrams and screenshots |
 | 12 | Live link, demo GIF, reviewer guide | GIF of a run on the deployed app, rubric-to-evidence table |
 | 13 | Guard the checklist during fixes | Dropped tasks nobody flagged come back, 27 tests |
+| 14 | Raise the AI evaluation score | Replay cache, code splitting, security headers, 34 tests |
 
 ---
 
@@ -159,6 +160,20 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 > **Done when:** a dropped, unflagged task always comes back, and all tests pass.
 
 **Produced:** `holdChecklist` in [`lib/validators.ts`](lib/validators.ts). It runs after every checklist fix, right after the budget guard, matches tasks by keywords so rewording isn't treated as deleting, restores what was lost and logs "Checklist guard: …". Two tests: one modelled on that run, and one for allowed rewording and removals. 27 tests pass.
+
+---
+
+## 14. Raise the AI evaluation score
+
+> **Goal:** The first submission scored 93.6/100 (code quality 86, security 98, efficiency 80, testing 96, accessibility 96, problem alignment 100). Improve the weakest areas without changing how the app looks.
+> **Requirements:** efficiency first, then code quality; keep every visual identical; prove each change with tests and a real run.
+> **Done when:** lint, typecheck, tests and a production build pass, and a live Groq run still signs off with the results view working.
+
+**Produced:**
+- **Efficiency:** an in-memory LRU replay cache for identical requests (no new model calls, not counted against the rate limit), a sliding-window rate limiter that sweeps idle keys, a final rule check that runs once instead of twice, a code-split results view preloaded while the agents work, memoised log rows, and a preloaded hero image.
+- **Code quality:** named limits instead of magic numbers, and `typecheck` and `check` scripts (lint + typecheck + tests in one command).
+- **Security:** standard security headers on every response, and no `X-Powered-By`.
+- **Tests:** seven new tests for the cache, the rate limiter and the exports. 34 tests pass.
 
 ---
 
