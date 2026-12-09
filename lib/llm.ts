@@ -1,6 +1,8 @@
 // Picks the model provider: Groq if GROQ_API_KEY is set, else Gemini if GEMINI_API_KEY is set.
 // With neither, the orchestrator uses the offline rule-based agents.
 
+import "server-only"; // reads API keys: importing this from browser code fails the build
+
 import { geminiJSON, geminiModel } from "./gemini";
 import { groqJSON, groqModel, groqModels } from "./groq";
 import type { GenerateOptions } from "./schema";

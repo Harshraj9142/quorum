@@ -1,6 +1,8 @@
 // Minimal Gemini REST client with structured (JSON schema) output. Optional backup provider.
 // Server-only: reads GEMINI_API_KEY from the environment.
 
+import "server-only"; // reads API keys: importing this from browser code fails the build
+
 import { LLMError, parseJSON, type GenerateOptions } from "./schema";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta";

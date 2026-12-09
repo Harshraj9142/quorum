@@ -5,6 +5,8 @@
 // So each request goes to whichever model has room right now (tracked from the rate-limit headers),
 // the other model takes over on failure, and we only wait as long as the bucket needs to refill.
 
+import "server-only"; // reads API keys: importing this from browser code fails the build
+
 import { LLMError, parseJSON, toJsonSchema, type GenerateOptions } from "./schema";
 
 const URL = "https://api.groq.com/openai/v1/chat/completions";
