@@ -32,6 +32,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 19 | Final README and end-to-end check | README rewritten, one branch restored, every plan's budget settled exactly |
 | 20 | Code quality pass | Rules split into modules, pure stream client, Planner slimmed, 57 tests |
 | 21 | Efficiency pass | Fail fast on daily limits, stop on disconnect, lean responses, 62 tests |
+| 22 | A third model | qwen3.8-27b takes over when both gpt-oss daily quotas are used up |
 
 ---
 
@@ -285,6 +286,16 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 - Five new tests; 62 pass.
 
 **Note:** the exhausted quota is a key-level limit. A new key or a higher Groq tier lifts it; the app keeps working on the offline agents meanwhile.
+
+---
+
+## 22. A third model for when the quotas run out
+
+> **Goal:** Keep the agents on a real model even after both gpt-oss daily quotas are used up.
+> **Requirements:** Groq's limits are per organisation and per model, so a new key in the same account doesn't help. Use only models the account actually has, verify JSON output before relying on one, and keep it configurable.
+> **Done when:** with both gpt-oss models at their daily limit, a real run stays fully on AI models.
+
+**Produced:** the account's model list (fetched without printing the key) showed `qwen/qwen3.8-27b` alongside the two gpt-oss models. A test call confirmed it returns valid JSON in strict JSON-schema mode, with its own limits. The client now builds a chain: `GROQ_MODEL`, then `GROQ_FALLBACK_MODEL` (now comma-separated), then `GROQ_EXTRA_MODELS` (default `qwen/qwen3.8-27b`, empty to turn off). Two new tests (the chain, and the hand-off on daily limits). A real run with both gpt-oss models exhausted finished fully on AI models in 26 s, budget exactly ₹70,000. 64 tests pass.
 
 ---
 
