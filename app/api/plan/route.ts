@@ -67,36 +67,47 @@ export async function POST(req: Request) {
   if (!cached && isRateLimited(ip))
     return Response.json({ error: "Too many plans in a short time. Try again in a few minutes." }, { status: 429 });
 
+  // Set when the browser goes away (Stop button, closed tab, lost connection). From then on nothing
+  // is sent, and the agent loop stops at its next step instead of spending model calls on a plan nobody sees.
+  let gone = false;
+  const stopped = () => gone || req.signal.aborted;
+
   const stream = new ReadableStream({
     async start(controller) {
+      const send = (event: AgentEvent) => {
+        if (!stopped()) controller.enqueue(line(event));
+      };
       try {
         if (cached) {
-          controller.enqueue(
-            line({
-              type: "status",
-              agent: "mastermind",
-              message: "Same request as a few minutes ago: replaying the checked plan, with no new model calls.",
-            }),
-          );
+          send({
+            type: "status",
+            agent: "mastermind",
+            message: "Same request as a few minutes ago: replaying the checked plan, with no new model calls.",
+          });
           for (const event of cached) {
-            controller.enqueue(line(event));
+            if (stopped()) return;
+            send(event);
             await sleep(REPLAY_GAP_MS);
           }
           return;
         }
         const events: AgentEvent[] = [];
         for await (const event of runTrio(checked.input, today, { forceOffline })) {
+          if (stopped()) break; // leaving the loop ends the generator: no further agent calls
           events.push(event);
-          controller.enqueue(line(event));
+          send(event);
         }
         // Only complete runs are worth replaying.
-        if (events.at(-1)?.type === "final") replays.set(key, events);
+        if (!stopped() && events.at(-1)?.type === "final") replays.set(key, events);
       } catch (err) {
         console.error("[quorum] run failed:", err);
-        controller.enqueue(line({ type: "error", message: "Planning failed. Please try again." }));
+        send({ type: "error", message: "Planning failed. Please try again." });
       } finally {
-        controller.close();
+        if (!stopped()) controller.close();
       }
+    },
+    cancel() {
+      gone = true;
     },
   });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/plan/route";
 import type { AgentEvent } from "@/lib/types";
 
@@ -57,5 +57,18 @@ describe("POST /api/plan", () => {
     for (let i = 0; i < 7; i++) statuses.push((await POST(request(valid(`Limit ${i}`), { ip: "10.0.0.4" }))).status);
     expect(statuses.slice(0, 6).every((s) => s === 200)).toBe(true);
     expect(statuses[6]).toBe(429);
+  });
+
+  it("stops quietly when the client disconnects mid-stream (Stop button or closed tab)", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const body = valid("Disconnect test");
+    await events(await POST(request(body, { ip: "10.0.0.5" }))); // a full run, now cached
+    const res = await POST(request(body, { ip: "10.0.0.5" })); // a replay, which streams with pauses
+    const reader = res.body!.getReader();
+    await reader.read(); // the first line arrives...
+    await reader.cancel(); // ...then the browser goes away
+    await new Promise((r) => setTimeout(r, 400));
+    expect(errors).not.toHaveBeenCalled(); // before this fix: "run failed: Controller is already closed"
+    errors.mockRestore();
   });
 });
