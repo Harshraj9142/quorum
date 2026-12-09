@@ -43,11 +43,18 @@ describe("agent trio (offline agents)", () => {
     expect(final.risks.length).toBeGreaterThan(0);
   });
 
-  it("never exceeds the budget", async () => {
-    const input: EventInput = { eventType: "Tech workshop", date: "2026-12-12", budget: 12345, guests: 60, currency: "USD" };
-    const { final } = await run(input);
-    const total = final.plan.budget.lines.reduce((s, l) => s + l.amount, 0) + final.plan.budget.reserve;
-    expect(total).toBeLessThanOrEqual(input.budget);
+  it("always delivers a budget that adds up exactly and keeps at least a 5% reserve", async () => {
+    const inputs: EventInput[] = [
+      { eventType: "Tech workshop", date: "2026-12-12", budget: 12345, guests: 60, currency: "USD" },
+      { eventType: "Wedding reception", date: "2027-03-09", budget: 800000, guests: 250, currency: "INR" },
+      { eventType: "Birthday party", date: "2026-12-21", budget: 7001, guests: 35, currency: "INR" },
+    ];
+    for (const input of inputs) {
+      const { final } = await run(input);
+      const total = final.plan.budget.lines.reduce((s, l) => s + l.amount, 0) + final.plan.budget.reserve;
+      expect(total).toBe(input.budget);
+      expect(final.plan.budget.reserve).toBeGreaterThanOrEqual(Math.ceil(input.budget * 0.05));
+    }
   });
 });
 

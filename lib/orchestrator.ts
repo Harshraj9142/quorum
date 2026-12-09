@@ -203,7 +203,15 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
     if (kept?.note) yield { type: "status", agent: "devil", message: kept.note };
   }
 
-  // 4. Safety net: hard rule failures never reach the user.
+  // 4. Whatever path the plan took, the budget the user gets adds up to exactly the total and keeps
+  //    at least the minimum reserve (a small shortfall is not worth a review round, but it is worth fixing).
+  const settled = holdBudget(plan.budget, plan.budget, input.budget, input.currency);
+  if (settled.note) {
+    plan = { ...plan, budget: settled.budget };
+    yield { type: "status", agent: "devil", message: settled.note };
+  }
+
+  // 5. Safety net: hard rule failures never reach the user.
   // The final check runs once; it is re-run only if the repair changed the plan.
   let repaired = false;
   let finalCheck = checkPlan(plan, input, brief, today);
