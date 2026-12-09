@@ -71,7 +71,8 @@ function summarize(d: Deliverable, data: Plan[Deliverable], c: Currency): string
 
 let seq = 0;
 
-export default function Planner({ intro }: { intro: ReactNode }) {
+/** `mode` is resolved on the server from the environment, so the badge ships in the HTML with no extra request. */
+export default function Planner({ intro, mode }: { intro: ReactNode; mode: ModeInfo }) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const today = useSyncExternalStore(noSubscribe, localToday, () => "");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -81,17 +82,11 @@ export default function Planner({ intro }: { intro: ReactNode }) {
   const [activity, setActivity] = useState<Partial<Record<AgentName, string>>>({});
   const [fixes, setFixes] = useState<FixRecord[]>([]);
   const [result, setResult] = useState<FinalResult | null>(null);
-  const [mode, setMode] = useState<ModeInfo | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const roomRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    fetch("/api/plan")
-      .then((r) => r.json())
-      .then(setMode)
-      .catch(() => setMode(null));
-    return () => abortRef.current?.abort();
-  }, []);
+  // Cancel an in-flight plan if the user leaves the page.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -367,7 +362,7 @@ export default function Planner({ intro }: { intro: ReactNode }) {
 
           <div className="mt-4">
             <label htmlFor="notes" className="label">
-              Anything the agents should know? <span className="text-[#5d636b]">(optional)</span>
+              Anything the agents should know? <span className="text-ash">(optional)</span>
             </label>
             <textarea
               id="notes"
@@ -409,14 +404,13 @@ export default function Planner({ intro }: { intro: ReactNode }) {
   );
 }
 
-interface ModeInfo {
+export interface ModeInfo {
   mode: "ai" | "offline";
   provider: "groq" | "gemini" | null;
   model: string | null;
 }
 
-function ModeBadge({ mode }: { mode: ModeInfo | null }) {
-  if (!mode) return null;
+function ModeBadge({ mode }: { mode: ModeInfo }) {
   return mode.mode === "ai" ? (
     <span
       className="chip max-w-[60%] text-rise"

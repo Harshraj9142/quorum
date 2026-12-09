@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import HeroField from "@/components/HeroField";
 import Footer from "@/components/landing/Footer";
 import Nav from "@/components/landing/Nav";
-import Planner from "@/components/Planner";
+import Planner, { type ModeInfo } from "@/components/Planner";
+import { activeModel, activeProvider } from "@/lib/llm";
 import { AGENTS_COPY } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function AppPage() {
+  // Read on the server (the key itself never reaches the browser): which model the agents will use.
+  const provider = activeProvider();
+  const mode: ModeInfo = { mode: provider ? "ai" : "offline", provider, model: activeModel() };
   return (
     <>
       {/* same header and footer as the landing page; .landing scopes their styles to these two blocks */}
@@ -20,6 +24,7 @@ export default function AppPage() {
       <main id="content" className="relative">
         <HeroField />
         <Planner
+          mode={mode}
           intro={
             <>
               <p className="kicker rise-in">The planner</p>
