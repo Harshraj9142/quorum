@@ -8,10 +8,11 @@ const reply = (content: string) => new Response(JSON.stringify({ choices: [{ mes
 const modelOf = (init?: RequestInit) => JSON.parse(String(init?.body)).model as string;
 
 // Each test uses its own model names, because the client keeps per-model rate-limit state.
-function useModels(primary: string, fallback: string) {
+function useModels(primary: string, fallback: string, extras = "") {
   vi.stubEnv("GROQ_API_KEY", "test-key");
   vi.stubEnv("GROQ_MODEL", primary);
   vi.stubEnv("GROQ_FALLBACK_MODEL", fallback);
+  vi.stubEnv("GROQ_EXTRA_MODELS", extras);
 }
 
 describe("Groq client", () => {
@@ -27,6 +28,25 @@ describe("Groq client", () => {
     expect(groqModels()).toEqual(["model-a", "model-b"]);
     useModels("same", "same");
     expect(groqModels()).toEqual(["same"]);
+  });
+
+  it("builds the model chain: primary, comma-separated fallbacks, then extras, without repeats", () => {
+    useModels("a", "b, c", "c,d");
+    expect(groqModels()).toEqual(["a", "b", "c", "d"]);
+    vi.stubEnv("GROQ_EXTRA_MODELS", undefined as unknown as string);
+    delete process.env.GROQ_EXTRA_MODELS;
+    expect(groqModels()).toEqual(["a", "b", "c", "qwen/qwen3.8-27b"]); // the default extra model
+  });
+
+  it("moves on to the extra model when both gpt-oss models hit their daily limit", async () => {
+    useModels("p7", "f7", "x7");
+    const daily = "Rate limit reached on tokens per day (TPD): Limit 200000, Used 199999, Requested 3000. Please try again in 9m1s.";
+    const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) =>
+      modelOf(init) === "x7" ? reply('{"ok":true}') : new Response(daily, { status: 429 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(groqJSON(opts)).resolves.toEqual({ ok: true });
+    expect(fetchMock.mock.calls.map(([, init]) => modelOf(init))).toEqual(["p7", "f7", "x7"]);
   });
 
   it("returns parsed JSON from the primary model", async () => {

@@ -1,9 +1,10 @@
 // Groq client (OpenAI-compatible chat completions) with JSON-schema output.
-// Server-only: reads GROQ_API_KEY, GROQ_MODEL and GROQ_FALLBACK_MODEL from the environment.
+// Server-only: reads GROQ_API_KEY, GROQ_MODEL, GROQ_FALLBACK_MODEL and GROQ_EXTRA_MODELS from the environment.
 //
-// Groq limits tokens per minute per model, and counts prompt + max_completion_tokens up front.
-// So each request goes to whichever model has room right now (tracked from the rate-limit headers),
-// the other model takes over on failure, and we only wait as long as the bucket needs to refill.
+// Groq limits tokens per minute and per day for each model separately, and counts prompt +
+// max_completion_tokens up front. So each request goes to whichever model in the chain has room right
+// now (tracked from the rate-limit headers), the next model takes over on failure, and we only wait
+// as long as a bucket needs to refill.
 
 import "server-only"; // reads API keys: importing this from browser code fails the build
 
@@ -13,18 +14,32 @@ const URL = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_ATTEMPTS = 6;
 const MAX_WAIT_MS = 15_000;
 
+/**
+ * Extra models tried after the primary and fallback. Each has its own daily quota on Groq's free tier,
+ * so the agents stay on a real model when the gpt-oss quotas run out. Set GROQ_EXTRA_MODELS="" to turn off.
+ */
+const DEFAULT_EXTRA_MODELS = "qwen/qwen3.8-27b";
+
+const list = (value: string | undefined) =>
+  (value ?? "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+
+/** The model chain, in order: GROQ_MODEL, then GROQ_FALLBACK_MODEL (comma-separated), then the extras. */
 export function groqModels(): string[] {
   const primary = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-  const fallback = process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b";
-  return primary === fallback ? [primary] : [primary, fallback];
+  const fallbacks = list(process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-20b");
+  const extras = list(process.env.GROQ_EXTRA_MODELS ?? DEFAULT_EXTRA_MODELS);
+  return [...new Set([primary, ...fallbacks, ...extras])];
 }
 
 export function groqModel(): string {
   return groqModels()[0];
 }
 
-/** Models that honour response_format json_schema; others get JSON mode plus the schema in the prompt. */
-const supportsJsonSchema = (model: string) => /gpt-oss|kimi-k2|llama-4/.test(model);
+/** Models that honour response_format json_schema (verified); others get JSON mode plus the schema in the prompt. */
+const supportsJsonSchema = (model: string) => /gpt-oss|kimi-k2|llama-4|qwen3/.test(model);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
