@@ -223,6 +223,15 @@ Model calls are the slow, rate-limited part, so most of the work goes into makin
 
 Typical run on Groq's free tier: 7–9 model calls, 20–60 seconds. All of it streams, so the agent room shows progress the whole time.
 
+Lighthouse on the live site (mobile, 9 Dec 2026):
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | :-: | :-: | :-: | :-: |
+| `/app` (planner) | 98 | 100 | 100 | 100 |
+| `/` (landing) | 71 | 100 | 100 | 100 |
+
+The landing page's score is held back by its intro animation, which delays the first paint of the headline on purpose.
+
 ## Quality, safety and accessibility
 
 - **Tests:** `npm test` runs 51 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop, the brief sanitiser, the calendar and text exports, the replay cache, the rate limiter, the API route (bad input, size limits, streaming, replay, rate limit) the Groq client's fallback with a mocked network, and every agent prompt (roles, the `<event>` injection guard, exact totals and the minimum reserve in fix prompts, strict response schemas). `npm run test:coverage` reports 85% line coverage of the engine, prompts and API (100% of the prompt builders). `npm run check` runs lint, typecheck, the Prettier format check and the tests in one go; Vercel runs a full production build on every push.
