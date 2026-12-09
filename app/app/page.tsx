@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import HeroField from "@/components/HeroField";
 import Footer from "@/components/landing/Footer";
 import Nav from "@/components/landing/Nav";
@@ -47,6 +48,12 @@ export default function AppPage() {
                   </li>
                 ))}
               </ul>
+              <div className="rise-in no-print mt-10 [animation-delay:320ms]">
+                <Link href="/" className="btn btn-primary h-14 px-8 text-lg shadow-lg shadow-black/30">
+                  See the landing page <span aria-hidden>→</span>
+                </Link>
+                <p className="mt-3 text-sm text-ash">You will be amazed.</p>
+              </div>
             </>
           }
         />
