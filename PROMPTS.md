@@ -28,6 +28,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 15 | Second pass on the score | Strict CSP, request limits, Prettier, route and Groq tests, 44 tests |
 | 16 | Audit-driven fixes | Lighthouse findings fixed, link previews, 51 tests, 85% coverage |
 | 17 | Continuous integration | GitHub Actions runs every check on every push |
+| 18 | Robustness and structure | Error and 404 pages, server-only guards, Dependabot, SECURITY.md, results split into files |
 
 ---
 
@@ -218,6 +219,20 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 > **Done when:** the workflow is green on `main`.
 
 **Produced:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml). The first run failed at typecheck: Next.js generates route types such as `LayoutProps` into `.next/`, which a fresh checkout doesn't have. `npm run typecheck` now runs `next typegen` first. Verified in a clean clone, then green on GitHub.
+
+---
+
+## 18. Robustness and structure
+
+> **Goal:** Close the last gaps a code reviewer would look for, without visual changes to existing pages.
+> **Requirements:** graceful error and 404 pages in the app's style; make it impossible to bundle key-reading modules into browser code; automated dependency updates and a security policy; break the 430-line results component into smaller files.
+> **Done when:** all checks pass and every results tab still works in the browser.
+
+**Produced:**
+- `app/error.tsx` (with Next 16's `retry()`) and `app/not-found.tsx`, styled with the existing classes.
+- `import "server-only"` in `lib/groq.ts`, `lib/gemini.ts` and `lib/llm.ts`, so importing them from browser code fails the build (tests use a stub).
+- `.github/dependabot.yml` (npm weekly, Actions monthly) and [`SECURITY.md`](SECURITY.md), which lists how keys, input, prompt injection, rate limits, headers and data are handled.
+- `components/results/`: one file per tab (schedule, budget, checklist, review log, risks) plus a shared type; `Results.tsx` went from 434 to about 190 lines. Clicked through all five tabs and ticked a checklist task in a production build to confirm.
 
 ---
 
