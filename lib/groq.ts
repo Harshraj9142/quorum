@@ -43,7 +43,8 @@ function note(model: string, headers: Headers, hintMs = 0, detail = "") {
   let limit = Number(headers.get("x-ratelimit-limit-tokens"));
   let remaining = headers.has("x-ratelimit-remaining-tokens") ? Number(headers.get("x-ratelimit-remaining-tokens")) : NaN;
   // 429 bodies say e.g. "Limit 8000, Used 3225, Requested 4907": trust those numbers over stale headers.
-  const m = /Limit (\d+), Used (\d+)/.exec(detail);
+  // Only per-minute errors describe the bucket tracked here; daily-limit numbers are handled by the retry hint.
+  const m = /per day/i.test(detail) ? null : /Limit (\d+), Used (\d+)/.exec(detail);
   if (m) {
     limit = Number(m[1]);
     remaining = Number(m[1]) - Number(m[2]);
@@ -67,9 +68,29 @@ function waitMs(model: string, need: number): number {
   return Math.max(refill, b.blockedUntil - now, 0);
 }
 
+/**
+ * Parses Groq's "Please try again in …" hint into milliseconds. Per-minute limits say "2.5s" or "450ms";
+ * daily limits say "7m26.4s" or "1h2m3s", which a seconds-only parser would misread as a short wait.
+ */
+export function parseRetryHint(detail: string): number | null {
+  const m = /try again in ((?:\d+h)?(?:\d+m(?!s))?(?:[\d.]+s)?(?:[\d.]+ms)?)/i.exec(detail);
+  if (!m?.[1]) return null;
+  const hint = m[1];
+  let ms = 0;
+  const hours = /(\d+)h/.exec(hint);
+  const minutes = /(\d+)m(?!s)/.exec(hint);
+  const seconds = /([\d.]+)s/.exec(hint.replace(/[\d.]+ms/, "").replace(/\d+[hm]/g, ""));
+  const millis = /([\d.]+)ms/.exec(hint);
+  if (hours) ms += Number(hours[1]) * 3_600_000;
+  if (minutes) ms += Number(minutes[1]) * 60_000;
+  if (seconds) ms += Number(seconds[1]) * 1000;
+  if (millis) ms += Number(millis[1]);
+  return ms > 0 ? ms : null;
+}
+
 function hintFrom(detail: string, headers: Headers): number {
-  const m = /try again in ([\d.]+)(ms|s)/i.exec(detail);
-  if (m) return Number(m[1]) * (m[2] === "ms" ? 1 : 1000) + 150;
+  const parsed = parseRetryHint(detail);
+  if (parsed !== null) return parsed + 150;
   const h = Number(headers.get("retry-after"));
   return Number.isFinite(h) && h > 0 ? h * 1000 : 1500;
 }
@@ -77,6 +98,9 @@ function hintFrom(detail: string, headers: Headers): number {
 // ---------------------------------------------------------------- request
 
 type Attempt<T> = { ok: true; data: T } | { ok: false; error: LLMError; limited?: boolean; fatal?: boolean };
+
+/** Models that rejected include_reasoning: they get the plain request body from then on. */
+const plainBody = new Set<string>();
 
 function buildBody(model: string, opts: GenerateOptions) {
   const { system, prompt, schema, temperature = 0.4, maxTokens = 1500 } = opts;
@@ -97,7 +121,13 @@ function buildBody(model: string, opts: GenerateOptions) {
     ],
     response_format: strict ? { type: "json_schema", json_schema: { name: "agent_output", schema: jsonSchema } } : { type: "json_object" },
   };
-  if (/gpt-oss/.test(model)) body.reasoning_effort = "low";
+  if (/gpt-oss/.test(model)) {
+    // Structured JSON with the arithmetic checked in code needs little thinking: low effort means
+    // fewer reasoning tokens per call (they count against the per-minute and per-day limits).
+    body.reasoning_effort = "low";
+    // The app never reads the model's reasoning, so don't send it over the wire.
+    if (!plainBody.has(model)) body.include_reasoning = false;
+  }
   return body;
 }
 
@@ -115,6 +145,10 @@ async function attempt<T>(model: string, key: string, opts: GenerateOptions): Pr
       if (res.status === 429) {
         note(model, res.headers, hintFrom(detail, res.headers), detail);
         return { ok: false, error, limited: true };
+      }
+      if (res.status === 400 && /include_reasoning/i.test(detail) && !plainBody.has(model)) {
+        plainBody.add(model);
+        return attempt<T>(model, key, opts);
       }
       note(model, res.headers);
       return { ok: false, error, fatal: res.status === 401 || res.status === 403 }; // a bad key fails on every model
@@ -143,7 +177,13 @@ export async function groqJSON<T>(opts: GenerateOptions): Promise<T> {
 
   let lastError: LLMError | undefined;
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
-    const ranked = models.map((m) => ({ m, wait: waitMs(m, need) + (broken.has(m) ? 60_000 : 0) })).sort((a, b) => a.wait - b.wait);
+    // Fail fast when every model is rate limited for longer than we'd wait (e.g. a daily limit):
+    // the caller falls back to the offline agent in seconds instead of retrying for minutes.
+    const limitWaits = models.map((m) => waitMs(m, need));
+    if (Math.min(...limitWaits) > MAX_WAIT_MS) {
+      throw new LLMError(`Groq: every model is rate limited for about ${Math.ceil(Math.min(...limitWaits) / 60_000)} more min`, 429);
+    }
+    const ranked = models.map((m, j) => ({ m, wait: limitWaits[j] + (broken.has(m) ? 60_000 : 0) })).sort((a, b) => a.wait - b.wait);
     const { m, wait } = ranked[0];
     // Back off a little more on each retry: Groq's window does not refill perfectly linearly.
     const backoff = i === 0 ? 0 : 400 * 2 ** (i - 1);
