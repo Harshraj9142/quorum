@@ -5,7 +5,7 @@
 <p>
   <a href="https://quorum-trio.vercel.app/app"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app%2Fapp-111?logo=vercel&logoColor=white"></a>
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="57 tests passing" src="https://img.shields.io/badge/tests-57%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="62 tests passing" src="https://img.shields.io/badge/tests-62%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
   <img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/a11y-Lighthouse%20100-2ea44f?logo=lighthouse&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
@@ -23,7 +23,7 @@
 
 ## At a glance
 
-| 3 agents | 237–383 | 7–9 | 100% | 57 · 85% | 100 |
+| 3 agents | 237–383 | 7–9 | 100% | 62 · 85% | 100 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | Chair, Analyst, Examiner, each with its official role | rule checks per plan, run in code (live runs) | model calls for a whole plan | of finished plans add up to the rupee with a ≥5% reserve | tests · line coverage, run in CI | Lighthouse accessibility, best practices and SEO |
 
@@ -52,7 +52,7 @@
 | **Code quality** | Strict TypeScript, ESLint, Prettier, small single-purpose modules (no file over ~310 lines): plan rules split into [`lib/rules/`](lib/rules/), stream parsing and log text in a pure, tested [`lib/plan-stream.ts`](lib/plan-stream.ts), one file per results tab, named limits, `npm run check`, green [CI](.github/workflows/ci.yml) on every push |
 | **Security** | Server-only key handling, a same-origin CSP and security headers, request size and type limits, input validated twice, an injection guard on user text, rate limiting, `npm audit` in CI: [Security](#security) · [SECURITY.md](SECURITY.md) |
 | **Efficiency** | Rule checks cost zero tokens, compact prompts, per-step output caps, one fix pass per round, token-aware model routing, a replay cache, a code-split UI: [Performance and efficiency](#performance-and-efficiency) |
-| **Testing** | 57 tests in 9 suites, 85% line coverage of the engine, prompts, API and stream client, all in CI: [Testing](#testing) |
+| **Testing** | 62 tests in 9 suites, 85% line coverage of the engine, prompts, API and stream client, all in CI: [Testing](#testing) |
 | **Accessibility** | Lighthouse 100 on both pages, labelled inputs, keyboard tabs, a live region for the agent log, reduced motion: [Accessibility](#accessibility) |
 
 ## The challenge
@@ -243,6 +243,9 @@ Model calls are the slow, rate-limited part, so most of the work goes into makin
 | One fix pass per round | Every flagged section is fixed in a single call, not one call per section | 7–9 model calls for a whole plan |
 | Early sign-off | The loop stops as soon as a review is clean; later reviews only verify and may add at most two new serious issues | No wasted rounds, guaranteed to end |
 | Token-aware routing | Each call goes to whichever of the two Groq models has room, from the rate-limit headers; it waits only as long as the bucket needs | Fewer 429s, shorter waits |
+| Fail fast on long limits | Groq's retry hints are parsed in hours, minutes and seconds ("try again in 7m26s"); if every model is blocked for more than 15 s, that step falls back to the offline agent at once | Under an exhausted daily quota a test run took 35 s instead of 4.7 min of futile retries |
+| Stop on disconnect | When the browser goes away (Stop button, closed tab), the agent loop ends at its next step and nothing more is sent | No model calls or quota spent on a plan nobody will see |
+| Lean requests and responses | gpt-oss runs at low reasoning effort, and `include_reasoning: false` keeps the unused reasoning text out of every response (with an automatic retry without it if a model ever rejects the flag) | Fewer tokens counted per call, smaller responses |
 | Replay cache | An identical request within 15 minutes is replayed from an in-memory LRU cache, without counting against the rate limit | Repeat demos cost no model calls |
 | Client | The model badge is rendered on the server (no extra request on load), the results view is code-split and preloaded while the agents work, log rows are memoised, the hero image is preloaded, and the canvas animation pauses off screen or with reduced motion | Faster first load, no re-render of the whole log on each event |
 
@@ -259,15 +262,15 @@ The landing page's performance score is held back by its intro animation, which 
 
 ## Testing
 
-`npm test` runs **57 tests in 9 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
+`npm test` runs **62 tests in 9 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
 
 | Suite | Tests | What it checks |
 | --- | :-: | --- |
 | [`validators.test.ts`](tests/validators.test.ts) | 17 | Input validation, every rule check, the safety repair, the budget guard (a replay of a live run where a fix deleted the reserve) and the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent) |
 | [`prompts.test.ts`](tests/prompts.test.ts) | 7 | Every agent prompt: roles, the `<event>` injection guard, earlier work passed to later steps, exact totals and the minimum reserve in fix prompts, strict response schemas |
 | [`helpers.test.ts`](tests/helpers.test.ts) | 6 | Model output parsing and export helpers |
-| [`route.test.ts`](tests/route.test.ts) | 5 | `POST /api/plan`: 415 / 413 / 400 rejections, validation, NDJSON streaming, cache replay, the rate limit |
-| [`groq.test.ts`](tests/groq.test.ts) | 5 | The Groq client with a mocked network: primary model, fallback on a rate limit, fail fast on a bad key |
+| [`route.test.ts`](tests/route.test.ts) | 6 | `POST /api/plan`: 415 / 413 / 400 rejections, validation, NDJSON streaming, cache replay, the rate limit, a client disconnecting mid-stream |
+| [`groq.test.ts`](tests/groq.test.ts) | 9 | The Groq client with a mocked network: primary model, fallback on a rate limit, fail fast on a bad key or a daily limit, retry-hint parsing, the request shape (low reasoning, no reasoning text) and its self-healing fallback |
 | [`plan-stream.test.ts`](tests/plan-stream.test.ts) | 6 | The browser's stream reader (events split across chunks, multi-byte characters) and the agent-room text for every event |
 | [`orchestrator.test.ts`](tests/orchestrator.test.ts) | 4 | The full agent loop in order, send-back and fix on a tight budget, an exact budget with a ≥5% reserve for three events, the brief sanitiser |
 | [`cache.test.ts`](tests/cache.test.ts) | 4 | The replay cache (expiry, LRU eviction) and the sliding-window rate limiter |
@@ -292,7 +295,7 @@ Lighthouse scores both pages **100** for accessibility. Inputs are labelled, err
 
 ## How it was built (with AI)
 
-Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–20) is in [PROMPTS.md](PROMPTS.md).
+Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–21) is in [PROMPTS.md](PROMPTS.md).
 
 1. **Plan first.** The problem statement went in together with the judging rubric. The first prompt asked for a requirement checklist, an approach with a twist, and a timed plan. "Check maths in code, not with the model" came from there.
 2. **Engine before UI.** Types, rule checks, agent prompts, the orchestrator and a streaming API were built and tested end to end with offline agents before any screen existed.
@@ -319,7 +322,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` · `npm start` | Production build and server |
-| `npm test` | 57 tests |
+| `npm test` | 62 tests |
 | `npm run test:coverage` | Tests with a coverage report |
 | `npm run check` | Lint + typecheck + Prettier check + tests (what CI runs, minus the build) |
 | `npm run format` | Format the code with Prettier |

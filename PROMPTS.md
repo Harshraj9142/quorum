@@ -31,6 +31,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 18 | Robustness and structure | Error and 404 pages, server-only guards, SECURITY.md, npm audit in CI, results split into files |
 | 19 | Final README and end-to-end check | README rewritten, one branch restored, every plan's budget settled exactly |
 | 20 | Code quality pass | Rules split into modules, pure stream client, Planner slimmed, 57 tests |
+| 21 | Efficiency pass | Fail fast on daily limits, stop on disconnect, lean responses, 62 tests |
 
 ---
 
@@ -265,6 +266,25 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 - `components/Planner.tsx` (420 lines) lost its 90-line event switch and hand-written stream reader to a pure module, [`lib/plan-stream.ts`](lib/plan-stream.ts) (`readPlanStream`, `describeEvent`, `summarize`), which now also handles a final line without a newline. The model badge became `components/ModeBadge.tsx`, the examples moved to `lib/examples.ts`, and a duplicate date helper was replaced by the existing `addDays`. Planner is now about 310 lines.
 - Six new tests for the stream module, including events split across chunks and a ₹ sign split between chunks. 57 tests pass.
 - Verified in a production build with a headless browser: a full run shows every log line type (assigned, delivered, flagged, sent back, fixed with its diff, approved, signed off), all five result tabs render, and there are no console errors.
+
+---
+
+## 21. Efficiency pass
+
+> **Goal:** Raise efficiency, starting from measurements, not guesses.
+> **Requirements:** find where time and model tokens are actually wasted, fix it without changing what a plan contains, prove each fix with a test and a real run.
+> **Done when:** the waste is gone, all checks pass, and a real run shows the difference.
+
+**What the logs showed:** the Groq key had reached its daily token limit on both models after a day of test runs. Groq's hint for that is "try again in 7m26.4s", which the client only understood in seconds, so it read it as a 1.5 s wait and kept retrying: one run took **4.7 minutes**. The same log showed `Controller is already closed`: when the browser disconnected, the server kept running the agents (and spending quota) on a plan nobody would see.
+
+**Produced:**
+- **Retry hints** are parsed in hours, minutes, seconds and milliseconds, and daily-limit numbers no longer overwrite the per-minute bucket.
+- **Fail fast:** if every model is blocked for more than 15 s, the step falls back to the offline agent immediately. A real run under the exhausted quota took **35 s instead of 4.7 min**, with the budget still exact.
+- **Stop on disconnect:** the API route notices when the client goes away (stream cancel or request abort), stops sending, and ends the agent loop at its next step. A new test reproduces the old crash and passes with the fix.
+- **Lean responses:** `include_reasoning: false` for gpt-oss (reasoning effort was already low), with a self-healing retry without the flag if a model rejects it. Groq accepted it on the real run (no 400s).
+- Five new tests; 62 pass.
+
+**Note:** the exhausted quota is a key-level limit. A new key or a higher Groq tier lifts it; the app keeps working on the offline agents meanwhile.
 
 ---
 
