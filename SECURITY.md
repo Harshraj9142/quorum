@@ -13,4 +13,4 @@ Please open a private [security advisory](https://github.com/Harshraj9142/quorum
 - **Abuse limits:** a per-IP sliding-window limit of 6 new plans per 10 minutes. Replays of an identical recent request are served from an in-memory cache and don't call the model.
 - **Headers:** a same-origin Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, a strict referrer policy, a permissions policy, HSTS, and no `X-Powered-By`.
 - **No data at rest:** nothing is written to disk or a database. Finished plans stay only in server memory for 15 minutes for replays; checklist ticks are saved in the user's own browser.
-- **Dependencies:** `npm audit` reports no known vulnerabilities in production dependencies, and Dependabot checks for updates weekly.
+- **Dependencies:** CI runs `npm audit --omit=dev --audit-level=high` on every push, so a known high-severity vulnerability in a runtime dependency fails the build. It currently reports none.

@@ -28,7 +28,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 15 | Second pass on the score | Strict CSP, request limits, Prettier, route and Groq tests, 44 tests |
 | 16 | Audit-driven fixes | Lighthouse findings fixed, link previews, 51 tests, 85% coverage |
 | 17 | Continuous integration | GitHub Actions runs every check on every push |
-| 18 | Robustness and structure | Error and 404 pages, server-only guards, Dependabot, SECURITY.md, results split into files |
+| 18 | Robustness and structure | Error and 404 pages, server-only guards, SECURITY.md, npm audit in CI, results split into files |
 
 ---
 
@@ -231,7 +231,7 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 **Produced:**
 - `app/error.tsx` (with Next 16's `retry()`) and `app/not-found.tsx`, styled with the existing classes.
 - `import "server-only"` in `lib/groq.ts`, `lib/gemini.ts` and `lib/llm.ts`, so importing them from browser code fails the build (tests use a stub).
-- `.github/dependabot.yml` (npm weekly, Actions monthly) and [`SECURITY.md`](SECURITY.md), which lists how keys, input, prompt injection, rate limits, headers and data are handled.
+- [`SECURITY.md`](SECURITY.md), which lists how keys, input, prompt injection, rate limits, headers and data are handled. Dependabot was added too, then removed within minutes: its update PRs each create a branch, and the event allows one branch. CI runs `npm audit` on runtime dependencies instead.
 - `components/results/`: one file per tab (schedule, budget, checklist, review log, risks) plus a shared type; `Results.tsx` went from 434 to about 190 lines. Clicked through all five tabs and ticked a checklist task in a production build to confirm.
 
 ---
