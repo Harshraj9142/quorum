@@ -15,6 +15,9 @@ import type {
 
 export const CURRENCIES: Currency[] = ["INR", "USD", "EUR", "GBP"];
 export const MIN_RESERVE_PCT = 5;
+/** Upper bounds on model output, so a runaway reply can't bloat the plan or the UI. */
+export const MAX_BUDGET_LINES = 25;
+export const MAX_CHECKLIST_TASKS = 40;
 
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,7 +99,7 @@ export function normalizeSchedule(items: ScheduleItem[]): ScheduleItem[] {
 }
 
 export function normalizeBudget(b: Budget): Budget {
-  const lines = (Array.isArray(b?.lines) ? b.lines : []).slice(0, 25).map((l) => ({
+  const lines = (Array.isArray(b?.lines) ? b.lines : []).slice(0, MAX_BUDGET_LINES).map((l) => ({
     category: String(l.category ?? "").trim().slice(0, 60),
     amount: Math.round(Number(l.amount) || 0),
     notes: String(l.notes ?? "").trim().slice(0, 240),
@@ -106,7 +109,7 @@ export function normalizeBudget(b: Budget): Budget {
 
 export function normalizeChecklist(items: ChecklistItem[]): ChecklistItem[] {
   return (Array.isArray(items) ? items : [])
-    .slice(0, 40)
+    .slice(0, MAX_CHECKLIST_TASKS)
     .map((i) => ({
       task: String(i.task ?? "").trim().slice(0, 160),
       due: String(i.due ?? "").trim(),
@@ -371,7 +374,7 @@ export function holdChecklist(
     if (lineBefore.has(cat) && !lineNow.has(cat)) return false; // its budget line went in the same fix
     return true;
   });
-  const back = dropped.slice(0, Math.max(0, 40 - next.length));
+  const back = dropped.slice(0, Math.max(0, MAX_CHECKLIST_TASKS - next.length));
   if (!back.length) return { checklist: next, note: null };
 
   const names = back.map((t) => `"${t.task}"`).join(", ");
