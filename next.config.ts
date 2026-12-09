@@ -1,9 +1,26 @@
 import type { NextConfig } from "next";
 
-// Safe defaults for every response. No script-src CSP: the WebGL hero and Next's inline
-// bootstrap would need nonces, so the policy only locks down framing, plugins and form targets.
+// Everything the app loads is same-origin: fonts are self-hosted by next/font, the photos live in
+// /public, and the browser only ever talks to /api/plan (Groq is called from the server).
+// 'unsafe-inline' covers Next's inline bootstrap scripts and React style attributes; dev mode
+// also needs 'unsafe-eval' for fast refresh, so it gets the policy without script restrictions.
+const isDev = process.env.NODE_ENV === "development";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
