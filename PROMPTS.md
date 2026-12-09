@@ -25,6 +25,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 12 | Live link, demo GIF, reviewer guide | GIF of a run on the deployed app, rubric-to-evidence table |
 | 13 | Guard the checklist during fixes | Dropped tasks nobody flagged come back, 27 tests |
 | 14 | Raise the AI evaluation score | Replay cache, code splitting, security headers, 34 tests |
+| 15 | Second pass on the score | Strict CSP, request limits, Prettier, route and Groq tests, 44 tests |
 
 ---
 
@@ -174,6 +175,22 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 - **Code quality:** named limits instead of magic numbers, and `typecheck` and `check` scripts (lint + typecheck + tests in one command).
 - **Security:** standard security headers on every response, and no `X-Powered-By`.
 - **Tests:** seven new tests for the cache, the rate limiter and the exports. 34 tests pass.
+
+---
+
+## 15. Second pass on the score
+
+> **Goal:** Keep raising every category, aiming as close to 100 as the code allows, still without visual changes.
+> **Requirements:** harden the API, test the parts that had no tests, make formatting consistent, and document the efficiency choices so a reviewer can see them. Verify the CSP in a real production build before shipping it.
+> **Done when:** lint, typecheck, format check, tests and build pass, and a production build runs a full plan with no CSP violations.
+
+**Produced:**
+- **Security:** a Content-Security-Policy that allows only same-origin scripts, styles, images, fonts and requests (production only, so dev tools keep working). The API now rejects non-JSON requests (415), bodies over 8 KB (413) and non-object JSON (400).
+- **Tests:** route tests (415, 413, 400, streaming, cache replay, rate limit) and Groq client tests with a mocked `fetch` (primary model, fallback on 429, fail fast on a bad key). 44 tests pass.
+- **Code quality:** Prettier with a shared config, `format` and `format:check` scripts, the whole codebase formatted, and `npm run check` covering lint, typecheck, format and tests.
+- **Docs:** a Performance and efficiency section in the README listing each optimisation and why it matters.
+
+Tried and dropped: recompressing the hero photo saved only 12% (it's full of film grain), not worth touching the landing page's assets.
 
 ---
 

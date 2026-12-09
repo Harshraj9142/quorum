@@ -7,7 +7,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Groq gpt-oss-120b" src="https://img.shields.io/badge/Groq-gpt--oss--120b-F55036">
-  <img alt="34 tests passing" src="https://img.shields.io/badge/tests-34%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="44 tests passing" src="https://img.shields.io/badge/tests-44%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
@@ -21,7 +21,7 @@
 
 ## Contents
 
-[For reviewers](#for-reviewers) · [The challenge](#the-challenge) · [Meet the agents](#meet-the-agents) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Requirement coverage](#requirement-coverage) · [What makes it different](#what-makes-it-different) · [A real run](#a-real-run) · [Quality and safety](#quality-safety-and-accessibility) · [How it was built](#how-it-was-built-with-ai) · [Run it locally](#run-it-locally)
+[For reviewers](#for-reviewers) · [The challenge](#the-challenge) · [Meet the agents](#meet-the-agents) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Requirement coverage](#requirement-coverage) · [What makes it different](#what-makes-it-different) · [A real run](#a-real-run) · [Performance](#performance-and-efficiency) · [Quality and safety](#quality-safety-and-accessibility) · [How it was built](#how-it-was-built-with-ai) · [Run it locally](#run-it-locally)
 
 ## For reviewers
 
@@ -205,11 +205,28 @@ What Examiner caught, and what Analyst changed:
 
 **Earlier test runs:** a college tech fest (400 guests, ₹1,50,000) caught 10 issues in 3 reviews with 383 rule checks, using 9 model calls in about 53 seconds; the budget guard moved ₹5,000 of unallocated money into the reserve. Another birthday run added child supervision, a first-aid kit and a rain canopy over three reviews.
 
+## Performance and efficiency
+
+Model calls are the slow, rate-limited part, so most of the work goes into making fewer and smaller ones.
+
+| Where | What it does | Why it matters |
+| --- | --- | --- |
+| Rule checks in code | Hundreds of checks per plan (237–383 in our live runs: totals, reserve, clashes, hours, dates, coverage) run in plain TypeScript | Zero tokens, instant, and never wrong about arithmetic |
+| Compact prompts | Plans go to the model as short pipe-separated tables, not JSON | Fewer input tokens per call |
+| Output caps per step | Schedule 1,400, budget 1,000, checklist 1,800 tokens; a fix gets only the caps of the sections it touches | Groq counts the cap against the per-minute budget up front, so smaller caps mean less waiting |
+| One fix pass per round | Every flagged section is fixed in a single call, not one call per section | 7–9 model calls for a whole plan |
+| Early sign-off | The loop stops as soon as a review is clean; later reviews only verify and may add at most two new serious issues | No wasted rounds, guaranteed to end |
+| Token-aware routing | Each call goes to whichever of the two Groq models has room, from the rate-limit headers; it waits only as long as the bucket needs | Fewer 429s, shorter waits |
+| Replay cache | An identical request within 15 minutes is replayed from an in-memory LRU cache, without counting against the rate limit | Repeat demos cost no model calls |
+| Client | Results view code-split and preloaded while the agents work, memoised log rows, the hero image preloaded, canvas animation paused off screen or with reduced motion | Faster first load, no re-render of the whole log on each event |
+
+Typical run on Groq's free tier: 7–9 model calls, 20–60 seconds. All of it streams, so the agent room shows progress the whole time.
+
 ## Quality, safety and accessibility
 
-- **Tests:** `npm test` runs 34 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop, the brief sanitiser, the calendar and text exports, the replay cache and the rate limiter. `npm run check` runs lint, typecheck and the tests in one go; Vercel runs a full production build on every push.
-- **Efficiency:** an identical request within 15 minutes is replayed from an in-memory LRU cache with no new model calls, and replays don't count against the rate limit (useful when several people try the same example). Groq calls are routed by remaining tokens between two models. On the client, the results view is code-split and preloaded while the agents work, log rows are memoised, and the landing page preloads its hero image and pauses its canvas animation when it's off screen.
-- **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP sliding-window rate limit (6 new plans / 10 min) that cleans up after itself. Security headers on every response (frame-ancestors, nosniff, referrer and permissions policies, HSTS), no `X-Powered-By`. Nothing is written to disk or a database: finished plans stay only in server memory for 15 minutes so an identical request can be replayed.
+- **Tests:** `npm test` runs 44 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop, the brief sanitiser, the calendar and text exports, the replay cache, the rate limiter, the API route (bad input, size limits, streaming, replay, rate limit) and the Groq client's fallback with a mocked network. `npm run check` runs lint, typecheck, the Prettier format check and the tests in one go; Vercel runs a full production build on every push.
+- **Efficiency:** see [Performance and efficiency](#performance-and-efficiency) above.
+- **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP sliding-window rate limit (6 new plans / 10 min) that cleans up after itself. Security headers on every response: a Content-Security-Policy that allows only same-origin scripts, styles, images, fonts and requests, plus frame-ancestors, nosniff, referrer and permissions policies and HSTS; no `X-Powered-By`. Request bodies must be JSON and under 8 KB. Nothing is written to disk or a database: finished plans stay only in server memory for 15 minutes so an identical request can be replayed.
 - **Accessibility:** labelled inputs, errors announced with `role="alert"`, keyboard-navigable tabs (arrow keys), an `aria-live` agent log, focus moved to the result, visible focus rings, reduced-motion support and a print stylesheet.
 
 ## How it was built (with AI)
@@ -235,8 +252,8 @@ cd quorum
 npm install
 cp .env.example .env.local   # add your own GROQ_API_KEY (without one it runs on the offline agents)
 npm run dev                  # http://localhost:3000
-npm test                     # 34 tests
-npm run check                # lint + typecheck + tests
+npm test                     # 44 tests
+npm run check                # lint + typecheck + format check + tests
 ```
 
 | Variable | Default | Purpose |
