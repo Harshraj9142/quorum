@@ -14,12 +14,15 @@ const RATE_WINDOW_MS = 10 * 60_000; // ...per 10 minutes
 const REPLAY_TTL_MS = 15 * 60_000; // an identical request within 15 minutes is replayed, not re-run
 const REPLAY_MAX_ENTRIES = 50;
 const REPLAY_GAP_MS = 120; // keeps a replay watchable in the agent room (~2 s for a whole run)
+const MAX_BODY_BYTES = 8 * 1024; // a valid request is well under 1 KB (notes are capped at 400 characters)
 
 const isRateLimited = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
 const replays = new TtlCache<AgentEvent[]>(REPLAY_MAX_ENTRIES, REPLAY_TTL_MS);
 const encoder = new TextEncoder();
 const line = (event: AgentEvent) => encoder.encode(JSON.stringify(event) + "\n");
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const tooLarge = () => Response.json({ error: "That request is too large." }, { status: 413 });
 
 /** Use the browser's local date (so "today" matches the user), if it is within a day of the server's. */
 function pickToday(clientToday: unknown): string {
@@ -35,9 +38,18 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!req.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return Response.json({ error: "Send the event details as JSON." }, { status: 415 });
+  }
+  // Reject oversized bodies before parsing them (Content-Length can be missing, so check the text too).
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return tooLarge();
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    body = parsed as Record<string, unknown>;
   } catch {
     return Response.json({ error: "Send the event details as JSON." }, { status: 400 });
   }
@@ -52,13 +64,20 @@ export async function POST(req: Request) {
 
   // Replays cost no model calls, so only new runs count against the rate limit.
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (!cached && isRateLimited(ip)) return Response.json({ error: "Too many plans in a short time. Try again in a few minutes." }, { status: 429 });
+  if (!cached && isRateLimited(ip))
+    return Response.json({ error: "Too many plans in a short time. Try again in a few minutes." }, { status: 429 });
 
   const stream = new ReadableStream({
     async start(controller) {
       try {
         if (cached) {
-          controller.enqueue(line({ type: "status", agent: "mastermind", message: "Same request as a few minutes ago: replaying the checked plan, with no new model calls." }));
+          controller.enqueue(
+            line({
+              type: "status",
+              agent: "mastermind",
+              message: "Same request as a few minutes ago: replaying the checked plan, with no new model calls.",
+            }),
+          );
           for (const event of cached) {
             controller.enqueue(line(event));
             await sleep(REPLAY_GAP_MS);
