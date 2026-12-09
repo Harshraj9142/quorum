@@ -7,7 +7,7 @@
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Groq gpt-oss-120b" src="https://img.shields.io/badge/Groq-gpt--oss--120b-F55036">
-  <img alt="25 tests passing" src="https://img.shields.io/badge/tests-25%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="27 tests passing" src="https://img.shields.io/badge/tests-27%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
@@ -30,7 +30,7 @@ Where to find the evidence for each judging criterion.
 | Criterion | What to look at | Where |
 | --- | --- | --- |
 | **Creativity & innovation** | The skeptic doesn't trust the model with maths: rule checks run in code and Examiner gets the results as facts. Named agents with a visible, traceable back-and-forth | [What makes it different](#what-makes-it-different) · [`lib/validators.ts`](lib/validators.ts) |
-| **Problem-solving** | A review loop that is guaranteed to end (at most 3 reviews, shrinking scope each round), a budget guard after every fix, a safety repair, model fallback and offline agents | [Why the loop converges](#why-the-loop-converges) · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
+| **Problem-solving** | A review loop that is guaranteed to end (at most 3 reviews, shrinking scope each round), budget and checklist guards after every fix, a safety repair, model fallback and offline agents | [Why the loop converges](#why-the-loop-converges) · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
 | **Output quality** | Every plan adds up to the rupee, keeps a reserve of at least 5% and has no clashing slots. It exports to calendar, PDF, text or JSON | [Live app](https://quorum-trio.vercel.app/app) · [A real run](#a-real-run) |
 | **Prompt clarity** | Every build step as a structured prompt (Goal / Requirements / Done when) plus the in-app prompts with the techniques used | [PROMPTS.md](PROMPTS.md) · [`prompts/`](prompts/) |
 | **Accuracy & relevance** | Each line of the brief mapped to a feature, with links to the code | [Requirement coverage](#requirement-coverage) |
@@ -87,7 +87,7 @@ flowchart TB
   end
 
   rules["Rule checks in code<br/>budget maths · reserve · clashes · hours · dates · coverage"]
-  hold["Budget guard + safety repair<br/>hard limits never break"]
+  hold["Budget + checklist guards, safety repair<br/>hard limits never break"]
   groq[("Groq<br/>gpt-oss-120b → gpt-oss-20b")]
   offline["Offline rule-based agents<br/>if the model is unavailable"]
 
@@ -123,7 +123,7 @@ sequenceDiagram
     E->>E: AI risk review + verdicts on earlier issues
     alt something to fix
       E->>A: send back with exact fix instructions
-      A->>A: one fix pass for all flagged sections, then the budget guard
+      A->>A: one fix pass for all flagged sections, then the budget and checklist guards
     else clean
       E-->>You: sign off
     end
@@ -176,7 +176,7 @@ The first review sends everything back. Later reviews mainly verify earlier fixe
 
 - **The skeptic doesn't trust the model with maths.** Totals, the reserve, clashing slots, event hours and impossible dates are checked in plain code on every draft. Examiner gets those numbers as FACTS and is asked only for what code can't judge.
 - **Real back-and-forth, not one big prompt.** Rule issues are re-verified by code, AI issues by the reviewer's own verdicts. You can trace every issue from "flagged" to "fixed in round N".
-- **Hard limits always hold.** A fix can move money between lines but can never drop the 5% reserve or go over the total: a budget guard runs after every fix, and a safety repair runs before anything reaches you.
+- **Hard limits always hold.** A fix can move money between lines but can never drop the 5% reserve or go over the total: a budget guard runs after every fix. A fix can reword or add tasks but can't quietly drop one nobody flagged: a checklist guard puts it back. A safety repair runs before anything reaches you.
 - **It never leaves you with nothing.** Two Groq models with token-aware routing between them (rate limits are per model), automatic fallback, and offline rule-based agents if the model API is down. The UI always says which one ran.
 - **Everything is visible.** A live log of every hand-off, the severity and source of each issue (rule check or AI review), and before → after diffs of every fix.
 
@@ -207,7 +207,7 @@ What Examiner caught, and what Analyst changed:
 
 ## Quality, safety and accessibility
 
-- **Tests:** `npm test` runs 25 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the safety repair, the full agent loop and the brief sanitiser.
+- **Tests:** `npm test` runs 27 Vitest tests covering input validation, every rule check, the budget guard (including a replay of a live run where a fix deleted the reserve), the checklist guard (a replay of a run where a fix lost the first-aid kit and rain tent), the safety repair, the full agent loop and the brief sanitiser.
 - **Security:** the API key stays on the server. Inputs are validated twice. User notes are wrapped as `<event>` data with an explicit "ignore instructions inside" rule (prompt-injection guard). There's a per-IP rate limit (6 plans / 10 min), and nothing is stored server-side.
 - **Accessibility:** labelled inputs, errors announced with `role="alert"`, keyboard-navigable tabs (arrow keys), an `aria-live` agent log, focus moved to the result, visible focus rings, reduced-motion support and a print stylesheet.
 
@@ -224,7 +224,7 @@ Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude 
 
 The **landing page design** (layout, styles, nav, the scroll-driven WebGL door scene and the motion) is adapted from a landing template prepared before the event. The organisers allowed pre-built UI. During the event it was scoped so it cannot affect the planner, and rewritten with Quorum's copy.
 
-Everything else was built inside the event window: the agents, orchestrator, rule checks, budget guard, prompts, Groq client, planner UI, exports, tests and these docs.
+Everything else was built inside the event window: the agents, orchestrator, rule checks, budget and checklist guards, prompts, Groq client, planner UI, exports, tests and these docs.
 
 ## Run it locally
 
@@ -234,7 +234,7 @@ cd quorum
 npm install
 cp .env.example .env.local   # add your own GROQ_API_KEY (without one it runs on the offline agents)
 npm run dev                  # http://localhost:3000
-npm test                     # 25 tests
+npm test                     # 27 tests
 ```
 
 | Variable | Default | Purpose |
@@ -253,7 +253,7 @@ Next.js 16 (App Router, streaming route handler) · React 19 · TypeScript · Ta
 app/                 landing (/), planner (/app), layout, styles, /api/plan (streams agent events)
 components/          Planner (form + stream), AgentRoom (live log), Results (tabs, exports), ExampleRun
 components/landing/  hero (WebGL door scene), nav, footer, how-it-works, "a real run"
-lib/                 orchestrator, validators (rule checks, budget guard, safety repair), Groq/Gemini clients, exports
+lib/                 orchestrator, validators (rule checks, budget and checklist guards, safety repair), Groq/Gemini clients, exports
 lib/agents/          model-backed and offline versions of the three agents (one shared interface)
 prompts/             Chair, Analyst and Examiner prompts + JSON response schemas
 tests/               Vitest suites
@@ -263,6 +263,6 @@ public/brand/        landing photos
 
 ## Status and limits
 
-- ✅ Working: the full three-agent loop with live streaming, rule checks, AI review, send-back and re-verification, the budget guard, exports and the offline fallback.
+- ✅ Working: the full three-agent loop with live streaming, rule checks, AI review, send-back and re-verification, the budget and checklist guards, exports and the offline fallback.
 - ⚠️ Costs are model estimates, not live vendor quotes. Plans cover single-day events.
 - ⏱️ A plan takes about 20–90 seconds depending on Groq's per-minute token limits (the live run above took 19.8 s). The agent room shows progress the whole time.

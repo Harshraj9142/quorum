@@ -23,6 +23,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 10 | Guard the reserve | Budget guard after every fix, 25 tests |
 | 11 | Submission-ready docs | This log and the README, with diagrams and screenshots |
 | 12 | Live link, demo GIF, reviewer guide | GIF of a run on the deployed app, rubric-to-evidence table |
+| 13 | Guard the checklist during fixes | Dropped tasks nobody flagged come back, 27 tests |
 
 ---
 
@@ -151,6 +152,16 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 
 ---
 
+## 13. Guard the checklist during fixes
+
+> **Goal:** A checklist fix must not quietly delete tasks. In one live run, a fix for "volunteer roles miss child supervision" also removed the first-aid kit and the rain tent, which nobody had flagged.
+> **Requirements:** enforce in code what the fix prompt already says ("Keep everything that was not flagged as it is"). Reworded tasks count as kept. Removals the reviewer asked for, and tasks whose budget line was removed in the same fix, are allowed. Log every restore in the agent room. Add tests.
+> **Done when:** a dropped, unflagged task always comes back, and all tests pass.
+
+**Produced:** `holdChecklist` in [`lib/validators.ts`](lib/validators.ts). It runs after every checklist fix, right after the budget guard, matches tasks by keywords so rewording isn't treated as deleting, restores what was lost and logs "Checklist guard: …". Two tests: a replay of the live run, and one for allowed rewording and removals. 27 tests pass.
+
+---
+
 ## In-app agent prompts
 
 The prompts the app sends to the model live in [`prompts/`](prompts/). Every agent prompt is built from the same parts:
@@ -196,4 +207,4 @@ The prompts the app sends to the model live in [`prompts/`](prompts/). Every age
 
 > Reminder: budget lines + reserve must equal exactly 25000. The reserve is 2500 now and must stay at 1250 or more: never remove it to pay for a fix.
 
-**7. Don't rely on the prompt alone.** Every model reply is validated and normalised in code, rule checks re-run after every fix, and the budget guard and safety repair enforce the hard limits even if a prompt is ignored.
+**7. Don't rely on the prompt alone.** Every model reply is validated and normalised in code, rule checks re-run after every fix, and the budget guard, checklist guard and safety repair enforce the hard limits even if a prompt is ignored.
