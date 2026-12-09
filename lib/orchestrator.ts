@@ -25,7 +25,12 @@ export function sanitizeBrief(raw: Partial<Brief> | undefined, fallback: Brief):
   const steps: Step[] = ORDER.map((d, i) => {
     const found = Array.isArray(b.steps) ? b.steps.find((x) => x?.deliverable === d && x.instructions) : undefined;
     const base = found ?? fallback.steps.find((x) => x.deliverable === d)!;
-    return { id: `S${i + 1}`, deliverable: d, title: String(base.title).slice(0, 80), instructions: String(base.instructions).slice(0, 700) };
+    return {
+      id: `S${i + 1}`,
+      deliverable: d,
+      title: String(base.title).slice(0, 80),
+      instructions: String(base.instructions).slice(0, 700),
+    };
   });
   return {
     title: String(b.title || fallback.title).slice(0, 80),
@@ -33,7 +38,9 @@ export function sanitizeBrief(raw: Partial<Brief> | undefined, fallback: Brief):
     startTime: hoursOk ? b.startTime! : fallback.startTime,
     endTime: hoursOk ? b.endTime! : fallback.endTime,
     reservePercent: Math.min(15, Math.max(5, Math.round(Number(b.reservePercent) || fallback.reservePercent))),
-    assumptions: (Array.isArray(b.assumptions) && b.assumptions.length ? b.assumptions : fallback.assumptions).slice(0, 5).map((a) => String(a).slice(0, 160)),
+    assumptions: (Array.isArray(b.assumptions) && b.assumptions.length ? b.assumptions : fallback.assumptions)
+      .slice(0, 5)
+      .map((a) => String(a).slice(0, 160)),
     steps,
   };
 }
@@ -88,7 +95,11 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
   }
 
   // 1. Mastermind
-  yield { type: "status", agent: "mastermind", message: `Reading the brief: ${input.eventType}, ${input.guests} guests, ${money(input.budget, input.currency)}.` };
+  yield {
+    type: "status",
+    agent: "mastermind",
+    message: `Reading the brief: ${input.eventType}, ${input.guests} guests, ${money(input.budget, input.currency)}.`,
+  };
   const fallbackBrief = await offlineAgents.mastermind(input, today);
   const raw = await call("mastermind", "planning", (a) => a.mastermind(input, today));
   yield* flush();
@@ -119,7 +130,10 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
     yield {
       type: "status",
       agent: "devil",
-      message: round === 1 ? `Review 1: ${rule.count} rule checks in code, then a risk review.` : `Review ${round}: re-checking the fixed plan (${rule.count} rule checks).`,
+      message:
+        round === 1
+          ? `Review 1: ${rule.count} rule checks in code, then a risk review.`
+          : `Review ${round}: re-checking the fixed plan (${rule.count} rule checks).`,
     };
 
     const previousAi = [...records.values()].filter((r) => r.source === "ai" && r.status === "open");
@@ -144,7 +158,13 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
     const aiIssues: Issue[] = review.issues
       .filter(validAiIssue)
       .filter((i) => round === 1 || i.severity !== "minor")
-      .filter((i) => !known.some((k) => k.deliverable === i.deliverable && (k.check === i.check || similar(`${k.check} ${k.message}`, `${i.check} ${i.message}`))))
+      .filter(
+        (i) =>
+          !known.some(
+            (k) =>
+              k.deliverable === i.deliverable && (k.check === i.check || similar(`${k.check} ${k.message}`, `${i.check} ${i.message}`)),
+          ),
+      )
       .slice(0, round === 1 ? 5 : 2)
       .map((i) => ({ ...i, id: `A-${++aiSeq}`, source: "ai" as const }));
     for (const i of [...rule.issues, ...aiIssues]) {
@@ -188,7 +208,11 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
   let repaired = false;
   let finalCheck = checkPlan(plan, input, brief, today);
   if (finalCheck.issues.some((i) => i.severity === "blocker")) {
-    yield { type: "status", agent: "devil", message: "Out of revision rounds with hard failures left: applying the rule-based safety repair." };
+    yield {
+      type: "status",
+      agent: "devil",
+      message: "Out of revision rounds with hard failures left: applying the rule-based safety repair.",
+    };
     plan = repairPlan(plan, input, brief, today);
     repaired = true;
     finalCheck = checkPlan(plan, input, brief, today);
@@ -197,7 +221,8 @@ export async function* runTrio(input: EventInput, today: string, opts: { forceOf
   const finalIds = new Set(finalCheck.issues.map((i) => i.id));
   for (const r of records.values()) {
     if (r.status !== "open") continue;
-    if (r.source === "rule" && !finalIds.has(r.id)) Object.assign(r, { status: "fixed", resolvedInRound: rounds, note: repaired ? "Auto-corrected by the safety repair." : r.note });
+    if (r.source === "rule" && !finalIds.has(r.id))
+      Object.assign(r, { status: "fixed", resolvedInRound: rounds, note: repaired ? "Auto-corrected by the safety repair." : r.note });
     else if (r.source === "ai" || r.severity === "minor") r.status = "risk-noted";
   }
 

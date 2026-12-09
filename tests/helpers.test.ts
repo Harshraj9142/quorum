@@ -6,7 +6,15 @@ import type { FinalResult } from "@/lib/types";
 
 const result: FinalResult = {
   input: { eventType: "Birthday party", date: "2026-12-20", budget: 20000, guests: 30, currency: "INR" },
-  brief: { title: "Riya's 8th, on the terrace", understanding: "", startTime: "17:00", endTime: "21:00", reservePercent: 10, assumptions: [], steps: [] },
+  brief: {
+    title: "Riya's 8th, on the terrace",
+    understanding: "",
+    startTime: "17:00",
+    endTime: "21:00",
+    reservePercent: 10,
+    assumptions: [],
+    steps: [],
+  },
   plan: {
     schedule: [{ start: "17:00", end: "18:00", title: "Games, music; snacks", owner: "Host", notes: "" }],
     budget: { lines: [{ category: "Food", amount: 18000, notes: "" }], reserve: 2000 },

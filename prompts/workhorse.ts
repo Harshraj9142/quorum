@@ -33,7 +33,14 @@ Instructions from Chair: ${step.instructions}${exact}
 Produce the ${step.deliverable.toUpperCase()}.`;
 }
 
-export function fixPrompt(deliverables: Deliverable[], issues: Issue[], input: EventInput, brief: Brief, plan: Plan, today: string): string {
+export function fixPrompt(
+  deliverables: Deliverable[],
+  issues: Issue[],
+  input: EventInput,
+  brief: Brief,
+  plan: Plan,
+  today: string,
+): string {
   const names = deliverables.map((d) => d.toUpperCase()).join(", ");
   const list = issues.map((i) => `- [${i.severity}] (${i.deliverable}) ${i.message} → Fix: ${i.fix}`).join("\n");
   const minReserve = Math.ceil((input.budget * MIN_RESERVE_PCT) / 100);

@@ -2,15 +2,7 @@
 // model is unavailable, so the planner still works end to end. Labelled "offline mode" in the UI.
 
 import type { Brief, Budget, ChecklistItem, Currency, Deliverable, EventInput, Issue, Plan, Risk, ScheduleItem } from "../types";
-import {
-  addDays,
-  daysBetween,
-  fromMinutes,
-  money,
-  normalizeChecklist,
-  repairPlan,
-  toMinutes,
-} from "../validators";
+import { addDays, daysBetween, fromMinutes, money, normalizeChecklist, repairPlan, toMinutes } from "../validators";
 import type { Agents, ReviewOutput } from "./types";
 
 type Kind = "fest" | "workshop" | "party" | "wedding" | "general";
@@ -171,8 +163,17 @@ function buildBudget(kind: Kind, input: EventInput, brief: Brief): Budget {
 
 function bookingTask(category: string, kind: Kind, input: EventInput, today: string): ChecklistItem {
   const row = SHARES[kind].find((r) => r[0] === category);
-  const verb = FOOD_RE.test(category) ? "Book and confirm headcount for" : /print|invit|market/i.test(category) ? "Design and send" : "Book / buy";
-  return { task: `${verb} ${category.toLowerCase()}`, due: due(input, today, row?.[3] ?? 10), category, owner: FOOD_RE.test(category) ? "Caterer contact" : "Host" };
+  const verb = FOOD_RE.test(category)
+    ? "Book and confirm headcount for"
+    : /print|invit|market/i.test(category)
+      ? "Design and send"
+      : "Book / buy";
+  return {
+    task: `${verb} ${category.toLowerCase()}`,
+    due: due(input, today, row?.[3] ?? 10),
+    category,
+    owner: FOOD_RE.test(category) ? "Caterer contact" : "Host",
+  };
 }
 
 function buildChecklist(kind: Kind, plan: Plan, input: EventInput, today: string): ChecklistItem[] {
@@ -182,7 +183,12 @@ function buildChecklist(kind: Kind, plan: Plan, input: EventInput, today: string
     { task: "Prepare run-of-show and assign roles", due: due(input, today, 3), category: "Logistics", owner: "Host" },
     { task: "Send reminders to guests", due: due(input, today, 2), category: "Guests", owner: "Host" },
     { task: "Reconfirm every vendor and arrival time", due: due(input, today, 1), category: "Logistics", owner: "Host" },
-    { task: "Pack emergency kit (first aid, tape, chargers, cash)", due: due(input, today, 1), category: "Logistics", owner: "Volunteer lead" },
+    {
+      task: "Pack emergency kit (first aid, tape, chargers, cash)",
+      due: due(input, today, 1),
+      category: "Logistics",
+      owner: "Volunteer lead",
+    },
     { task: "Settle vendor payments and record final spend", due: input.date, category: "Budget", owner: "Treasurer" },
   );
   return normalizeChecklist(items);
@@ -202,18 +208,48 @@ function softReview(input: EventInput, plan: Plan, today: string): { issues: Rev
     });
   const text = plan.checklist.map((t) => t.task.toLowerCase()).join(" | ");
   if (input.guests >= 100 && !/first aid|first-aid|safety|security/.test(text))
-    issues.push({ deliverable: "checklist", severity: "major", check: "crowd-safety", message: `${input.guests} guests but no task covers first aid or crowd safety.`, fix: "Add a task to arrange first aid and a safety volunteer." });
+    issues.push({
+      deliverable: "checklist",
+      severity: "major",
+      check: "crowd-safety",
+      message: `${input.guests} guests but no task covers first aid or crowd safety.`,
+      fix: "Add a task to arrange first aid and a safety volunteer.",
+    });
   const outdoor = /outdoor|open[- ]air|lawn|garden|terrace|beach|rooftop/i.test(input.notes ?? "");
   if (outdoor && !/rain|tent|canopy|backup/.test(text))
-    issues.push({ deliverable: "checklist", severity: "major", check: "weather-backup", message: "The event is outdoors but there is no rain or heat backup.", fix: "Add a task to book a tent/canopy or an indoor backup space." });
+    issues.push({
+      deliverable: "checklist",
+      severity: "major",
+      check: "weather-backup",
+      message: "The event is outdoors but there is no rain or heat backup.",
+      fix: "Add a task to book a tent/canopy or an indoor backup space.",
+    });
 
   const lead = daysBetween(today, input.date);
   const risks: Risk[] = [
-    { risk: "A vendor cancels or arrives late", likelihood: "medium", mitigation: "Keep one backup contact per key vendor and confirm a day before." },
-    { risk: "Turnout differs from the guest count", likelihood: "medium", mitigation: "Confirm RSVPs three days out and give the caterer a final number." },
+    {
+      risk: "A vendor cancels or arrives late",
+      likelihood: "medium",
+      mitigation: "Keep one backup contact per key vendor and confirm a day before.",
+    },
+    {
+      risk: "Turnout differs from the guest count",
+      likelihood: "medium",
+      mitigation: "Confirm RSVPs three days out and give the caterer a final number.",
+    },
   ];
-  if (lead < 10) risks.unshift({ risk: `Only ${lead} day(s) to book vendors`, likelihood: "high", mitigation: "Book the venue and food first, today if possible." });
-  if (outdoor) risks.push({ risk: "Bad weather on the day", likelihood: "medium", mitigation: "Hold a tent or indoor backup and check the forecast two days before." });
+  if (lead < 10)
+    risks.unshift({
+      risk: `Only ${lead} day(s) to book vendors`,
+      likelihood: "high",
+      mitigation: "Book the venue and food first, today if possible.",
+    });
+  if (outdoor)
+    risks.push({
+      risk: "Bad weather on the day",
+      likelihood: "medium",
+      mitigation: "Hold a tent or indoor backup and check the forecast two days before.",
+    });
   return { issues, risks: risks.slice(0, 4) };
 }
 
@@ -234,9 +270,24 @@ export const offlineAgents: Agents = {
         `${daysBetween(today, input.date)} day(s) of lead time`,
       ],
       steps: [
-        { id: "S1", deliverable: "schedule", title: "Draft the run of show", instructions: `Lay out the day from ${startTime} to ${endTime} with setup and cleanup.` },
-        { id: "S2", deliverable: "budget", title: "Split the budget", instructions: `Split ${money(input.budget, input.currency)} across categories with a ${reservePercent}% reserve.` },
-        { id: "S3", deliverable: "checklist", title: "Build the task checklist", instructions: "One dated booking task per budget line, plus reminders and day-of prep." },
+        {
+          id: "S1",
+          deliverable: "schedule",
+          title: "Draft the run of show",
+          instructions: `Lay out the day from ${startTime} to ${endTime} with setup and cleanup.`,
+        },
+        {
+          id: "S2",
+          deliverable: "budget",
+          title: "Split the budget",
+          instructions: `Split ${money(input.budget, input.currency)} across categories with a ${reservePercent}% reserve.`,
+        },
+        {
+          id: "S3",
+          deliverable: "checklist",
+          title: "Build the task checklist",
+          instructions: "One dated booking task per budget line, plus reminders and day-of prep.",
+        },
       ],
     };
   },
@@ -250,7 +301,17 @@ export const offlineAgents: Agents = {
 
   async fix(deliverables, issues, input, brief, plan, today) {
     const out: Partial<Plan> = {};
-    for (const d of deliverables) Object.assign(out, { [d]: fixOne(d, issues.filter((i) => i.deliverable === d), input, brief, plan, today) });
+    for (const d of deliverables)
+      Object.assign(out, {
+        [d]: fixOne(
+          d,
+          issues.filter((i) => i.deliverable === d),
+          input,
+          brief,
+          plan,
+          today,
+        ),
+      });
     return out;
   },
 
@@ -288,9 +349,17 @@ function fixOne(deliverable: Deliverable, issues: Issue[], input: EventInput, br
       const m = /"([^"]+)"/.exec(issue.message);
       if (m && !text().includes(m[1].toLowerCase())) items.push(bookingTask(m[1], kind, input, today));
     }
-    if (issue.check === "crowd-safety") items.push({ task: "Arrange first aid kit and a safety volunteer", due: due(input, today, 3), category: "Safety", owner: "Volunteer lead" });
-    if (issue.check === "weather-backup") items.push({ task: "Book a tent/canopy or indoor rain backup", due: due(input, today, 7), category: "Logistics", owner: "Host" });
-    if (issue.check === "checklist-size") items.push({ task: "Walk through the venue and test equipment", due: due(input, today, 1), category: "Logistics", owner: "Host" });
+    if (issue.check === "crowd-safety")
+      items.push({
+        task: "Arrange first aid kit and a safety volunteer",
+        due: due(input, today, 3),
+        category: "Safety",
+        owner: "Volunteer lead",
+      });
+    if (issue.check === "weather-backup")
+      items.push({ task: "Book a tent/canopy or indoor rain backup", due: due(input, today, 7), category: "Logistics", owner: "Host" });
+    if (issue.check === "checklist-size")
+      items.push({ task: "Walk through the venue and test equipment", due: due(input, today, 1), category: "Logistics", owner: "Host" });
   }
   return normalizeChecklist(items);
 }
@@ -303,7 +372,11 @@ function reviewOffline(input: EventInput, plan: Plan, previous: Issue[], today: 
   // Only judge issues these rules can actually detect; anything else stays open rather than being guessed as fixed.
   const mine = previous.filter((p) => OFFLINE_CHECKS.has(p.check));
   return {
-    verdicts: mine.map((p) => ({ id: p.id, resolved: !stillOpen.has(p.check), note: stillOpen.has(p.check) ? "Still present." : "Resolved in this revision (rule check)." })),
+    verdicts: mine.map((p) => ({
+      id: p.id,
+      resolved: !stillOpen.has(p.check),
+      note: stillOpen.has(p.check) ? "Still present." : "Resolved in this revision (rule check).",
+    })),
     issues: issues.filter((i) => !previous.some((p) => p.check === i.check)),
     risks,
   };

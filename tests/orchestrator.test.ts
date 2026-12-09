@@ -28,7 +28,14 @@ describe("agent trio (offline agents)", () => {
 
   it("sends tight-budget work back and fixes it", async () => {
     // ₹30 per guest of food money: the reviewer should flag it and the budget gets revised.
-    const input: EventInput = { eventType: "College fest", date: "2027-02-14", budget: 20000, guests: 500, currency: "INR", notes: "outdoor on the main lawn" };
+    const input: EventInput = {
+      eventType: "College fest",
+      date: "2027-02-14",
+      budget: 20000,
+      guests: 500,
+      currency: "INR",
+      notes: "outdoor on the main lawn",
+    };
     const { events, final } = await run(input);
     expect(events.some((e) => e.type === "sendback")).toBe(true);
     expect(events.some((e) => e.type === "fixed")).toBe(true);

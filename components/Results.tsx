@@ -24,7 +24,12 @@ function download(name: string, body: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "event-plan";
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40) || "event-plan";
 
 export default function Results({ result, fixes }: { result: FinalResult; fixes: FixRecord[] }) {
   const { input, brief, issues, risks, stats } = result;
@@ -63,7 +68,12 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
   }
 
   const providerName = stats.provider === "gemini" ? "Gemini" : "Groq";
-  const modeLabel = stats.mode === "ai" ? `${providerName} · ${stats.model}` : stats.mode === "mixed" ? `${providerName} · ${stats.model} + rule-based fallback` : "Offline rule-based agents";
+  const modeLabel =
+    stats.mode === "ai"
+      ? `${providerName} · ${stats.model}`
+      : stats.mode === "mixed"
+        ? `${providerName} · ${stats.model} + rule-based fallback`
+        : "Offline rule-based agents";
 
   return (
     <div className="mt-16 border-t hairline pt-12">
@@ -94,7 +104,10 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
           ["Rule checks run", stats.ruleChecks],
           ["Review rounds", stats.rounds],
         ].map(([label, value], i) => (
-          <div key={label} className={`py-6 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:pl-5 hairline" : ""} ${i === 1 ? "border-l hairline" : ""} ${i === 3 ? "border-l hairline" : ""}`}>
+          <div
+            key={label}
+            className={`py-6 ${i % 2 ? "pl-5" : ""} ${i > 0 ? "sm:border-l sm:pl-5 hairline" : ""} ${i === 1 ? "border-l hairline" : ""} ${i === 3 ? "border-l hairline" : ""}`}
+          >
             <dt className="text-xs text-ash">{label}</dt>
             <dd className="display num mt-1 text-4xl sm:text-5xl">{value}</dd>
           </div>
@@ -114,12 +127,19 @@ export default function Results({ result, fixes }: { result: FinalResult; fixes:
         <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>
           Print / save PDF
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={() => download(`${slug(brief.title)}.json`, JSON.stringify(result, null, 2), "application/json")}>
+        <button
+          className="btn btn-ghost btn-sm"
+          onClick={() => download(`${slug(brief.title)}.json`, JSON.stringify(result, null, 2), "application/json")}
+        >
           Download JSON
         </button>
       </div>
 
-      <div role="tablist" aria-label="Plan sections" className="mt-10 flex gap-1 overflow-x-auto overflow-y-hidden border-b hairline no-print">
+      <div
+        role="tablist"
+        aria-label="Plan sections"
+        className="mt-10 flex gap-1 overflow-x-auto overflow-y-hidden border-b hairline no-print"
+      >
         {tabs.map((t, i) => (
           <button
             key={t.id}
@@ -167,7 +187,13 @@ function Panel({ id, tab, title, children }: { id: TabId; tab: TabId; title: str
 
 function SchedulePanel({ result }: { result: FinalResult }) {
   const { plan, input } = result;
-  const weekday = new Date(`${input.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const weekday = new Date(`${input.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   return (
     <div>
       <p className="mb-4 text-sm text-ash">{weekday}</p>
@@ -194,15 +220,23 @@ function BudgetPanel({ result }: { result: FinalResult }) {
   const c = input.currency;
   const total = budgetTotal(plan.budget);
   const exact = total === input.budget;
-  const rows = [...plan.budget.lines.map((l, i) => ({ ...l, color: SWATCHES[i % SWATCHES.length] })), { category: "Contingency reserve", amount: plan.budget.reserve, notes: "Held back for surprises", color: "#5d636b" }];
+  const rows = [
+    ...plan.budget.lines.map((l, i) => ({ ...l, color: SWATCHES[i % SWATCHES.length] })),
+    { category: "Contingency reserve", amount: plan.budget.reserve, notes: "Held back for surprises", color: "#5d636b" },
+  ];
   return (
     <div>
       <p className={`mb-4 text-sm ${exact ? "text-rise" : "text-amber"}`}>
-        {exact ? "✓" : "!"} Lines + reserve = {money(total, c)} of {money(input.budget, c)} · {money(input.budget / input.guests, c)} per guest
+        {exact ? "✓" : "!"} Lines + reserve = {money(total, c)} of {money(input.budget, c)} · {money(input.budget / input.guests, c)} per
+        guest
       </p>
       <div className="flex h-4 w-full overflow-hidden rounded-full bg-line" role="img" aria-label="Budget split bar">
         {rows.map((r) => (
-          <span key={r.category} style={{ width: `${(r.amount / Math.max(total, 1)) * 100}%`, background: r.color }} title={`${r.category}: ${money(r.amount, c)}`} />
+          <span
+            key={r.category}
+            style={{ width: `${(r.amount / Math.max(total, 1)) * 100}%`, background: r.color }}
+            title={`${r.category}: ${money(r.amount, c)}`}
+          />
         ))}
       </div>
       <table className="mt-6 w-full text-left text-sm">
@@ -279,20 +313,29 @@ function ChecklistPanel({ result }: { result: FinalResult }) {
           {count} of {plan.checklist.length} done
         </span>
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
-          <span className="block h-full bg-rise transition-all" style={{ width: `${(count / Math.max(plan.checklist.length, 1)) * 100}%` }} />
+          <span
+            className="block h-full bg-rise transition-all"
+            style={{ width: `${(count / Math.max(plan.checklist.length, 1)) * 100}%` }}
+          />
         </span>
       </div>
       <div className="space-y-5">
         {groups.map(([due, items]) => (
           <section key={due}>
             <h4 className="kicker mb-2">
-              {new Date(`${due}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} · {before(due)}
+              {new Date(`${due}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} ·{" "}
+              {before(due)}
             </h4>
             <ul className="card divide-y divide-[var(--hair)]">
               {items.map(({ item, i }) => (
                 <li key={i}>
                   <label className="flex cursor-pointer items-start gap-3 p-4">
-                    <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#3ddc97]" checked={!!done[i]} onChange={(e) => setDone((d) => ({ ...d, [i]: e.target.checked }))} />
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 accent-[#3ddc97]"
+                      checked={!!done[i]}
+                      onChange={(e) => setDone((d) => ({ ...d, [i]: e.target.checked }))}
+                    />
                     <span className="flex-1">
                       <span className={done[i] ? "text-ash line-through" : ""}>{item.task}</span>
                       <span className="mt-0.5 block text-xs text-ash">
@@ -315,7 +358,11 @@ const SEV: Record<IssueRecord["severity"], string> = { blocker: "text-fall", maj
 
 function ReviewPanel({ issues, fixes }: { issues: IssueRecord[]; fixes: FixRecord[] }) {
   if (!issues.length)
-    return <p className="card p-5 text-ash">Examiner (Devil&apos;s Advocate) found nothing to fix on the first pass. Every rule check passed and the AI review raised no issues.</p>;
+    return (
+      <p className="card p-5 text-ash">
+        Examiner (Devil&apos;s Advocate) found nothing to fix on the first pass. Every rule check passed and the AI review raised no issues.
+      </p>
+    );
   return (
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
@@ -328,7 +375,11 @@ function ReviewPanel({ issues, fixes }: { issues: IssueRecord[]; fixes: FixRecor
                 <span className="chip text-ash">{i.source === "rule" ? "rule check" : "AI review"}</span>
                 <span className="chip text-ash">{i.deliverable}</span>
                 <span className={`ml-auto text-xs ${i.status === "fixed" ? "text-rise" : "text-amber"}`}>
-                  {i.status === "fixed" ? `✓ Fixed${i.resolvedInRound ? ` · round ${i.resolvedInRound}` : ""}` : i.status === "risk-noted" ? "Noted as a risk" : "Open"}
+                  {i.status === "fixed"
+                    ? `✓ Fixed${i.resolvedInRound ? ` · round ${i.resolvedInRound}` : ""}`
+                    : i.status === "risk-noted"
+                      ? "Noted as a risk"
+                      : "Open"}
                 </span>
               </div>
               <p className="mt-2.5 text-sm leading-relaxed">{i.message}</p>

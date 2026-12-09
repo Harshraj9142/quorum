@@ -85,7 +85,12 @@ function buildBody(model: string, opts: GenerateOptions) {
     temperature,
     max_completion_tokens: maxTokens,
     messages: [
-      { role: "system", content: strict ? system : `${system}\n\nReturn one JSON object that matches this JSON Schema exactly:\n${JSON.stringify(jsonSchema)}` },
+      {
+        role: "system",
+        content: strict
+          ? system
+          : `${system}\n\nReturn one JSON object that matches this JSON Schema exactly:\n${JSON.stringify(jsonSchema)}`,
+      },
       { role: "user", content: prompt },
     ],
     response_format: strict ? { type: "json_schema", json_schema: { name: "agent_output", schema: jsonSchema } } : { type: "json_object" },
@@ -119,7 +124,10 @@ async function attempt<T>(model: string, key: string, opts: GenerateOptions): Pr
     if (!text) return { ok: false, error: new LLMError(`Groq ${model}: empty response (${choice?.finish_reason ?? "no choice"})`) };
     return { ok: true, data: parseJSON<T>(text) };
   } catch (err) {
-    return { ok: false, error: err instanceof LLMError ? err : new LLMError(`Groq ${model}: ${err instanceof Error ? err.message : String(err)}`) };
+    return {
+      ok: false,
+      error: err instanceof LLMError ? err : new LLMError(`Groq ${model}: ${err instanceof Error ? err.message : String(err)}`),
+    };
   }
 }
 
@@ -133,9 +141,7 @@ export async function groqJSON<T>(opts: GenerateOptions): Promise<T> {
 
   let lastError: LLMError | undefined;
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
-    const ranked = models
-      .map((m) => ({ m, wait: waitMs(m, need) + (broken.has(m) ? 60_000 : 0) }))
-      .sort((a, b) => a.wait - b.wait);
+    const ranked = models.map((m) => ({ m, wait: waitMs(m, need) + (broken.has(m) ? 60_000 : 0) })).sort((a, b) => a.wait - b.wait);
     const { m, wait } = ranked[0];
     // Back off a little more on each retry: Groq's window does not refill perfectly linearly.
     const backoff = i === 0 ? 0 : 400 * 2 ** (i - 1);

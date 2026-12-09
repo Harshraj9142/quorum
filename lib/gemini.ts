@@ -55,7 +55,10 @@ export async function geminiJSON<T>({ system, prompt, schema, temperature = 0.4,
       }
       const data = await res.json();
       const parts: { text?: string; thought?: boolean }[] = data?.candidates?.[0]?.content?.parts ?? [];
-      const text = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("");
+      const text = parts
+        .filter((p) => !p.thought && p.text)
+        .map((p) => p.text)
+        .join("");
       if (!text) throw new LLMError(`Empty response (${data?.candidates?.[0]?.finishReason ?? "no candidate"})`);
       return parseJSON<T>(text);
     } catch (err) {

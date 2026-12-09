@@ -149,7 +149,10 @@ export const extras = {
     { title: "See every decision", body: "A live agent log, each issue's severity and source, and before → after diffs of every fix." },
     { title: "Never stuck", body: "Two Groq models with automatic fallback, and offline agents if the model is unavailable." },
     { title: "Print or save as PDF", body: "A clean, ink-friendly copy of the whole plan for the venue, the caterer or your team." },
-    { title: "Private by design", body: "No sign-up, and Quorum stores nothing on its server. Your details go to the model only to make the plan." },
+    {
+      title: "Private by design",
+      body: "No sign-up, and Quorum stores nothing on its server. Your details go to the model only to make the plan.",
+    },
   ],
 };
 

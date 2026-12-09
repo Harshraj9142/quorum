@@ -132,13 +132,7 @@ type Props = {
   minTop?: number;
 };
 
-function loadTexture(
-  gl: WebGLRenderingContext,
-  unit: number,
-  src: string,
-  alive: () => boolean,
-  onLoad: (aspect: number) => void,
-) {
+function loadTexture(gl: WebGLRenderingContext, unit: number, src: string, alive: () => boolean, onLoad: (aspect: number) => void) {
   const texture = gl.createTexture();
   const img = new Image();
   img.onload = () => {

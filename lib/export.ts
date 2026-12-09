@@ -11,9 +11,18 @@ const fold = (line: string) => line.match(/.{1,73}/g)?.join("\r\n ") ?? line;
 export function buildIcs(result: FinalResult, now = new Date()): string {
   const { plan, input, brief } = result;
   const day = input.date.replace(/-/g, "");
-  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const stamp = now
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
   const uid = `${day}-${Math.abs(hash(brief.title + input.eventType))}`;
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Quorum//Event Planner//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(brief.title)}`];
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Quorum//Event Planner//EN",
+    "CALSCALE:GREGORIAN",
+    `X-WR-CALNAME:${esc(brief.title)}`,
+  ];
 
   plan.schedule.forEach((s, i) => {
     lines.push(
@@ -72,7 +81,12 @@ export function planToText(result: FinalResult): string {
 }
 
 /** Human-readable list of what changed when Workhorse fixed a deliverable. */
-export function diffDeliverable(d: Deliverable, before: Plan[Deliverable], after: Plan[Deliverable], currency: FinalResult["input"]["currency"]): string[] {
+export function diffDeliverable(
+  d: Deliverable,
+  before: Plan[Deliverable],
+  after: Plan[Deliverable],
+  currency: FinalResult["input"]["currency"],
+): string[] {
   const out: string[] = [];
   if (d === "budget") {
     const b = before as Budget;
@@ -83,7 +97,8 @@ export function diffDeliverable(d: Deliverable, before: Plan[Deliverable], after
       if (!old) out.push(`Added ${l.category}: ${money(l.amount, currency)}`);
       else if (old.amount !== l.amount) out.push(`${l.category}: ${money(old.amount, currency)} → ${money(l.amount, currency)}`);
     }
-    for (const l of b.lines) if (!a.lines.some((x) => x.category.toLowerCase() === l.category.toLowerCase())) out.push(`Removed ${l.category}`);
+    for (const l of b.lines)
+      if (!a.lines.some((x) => x.category.toLowerCase() === l.category.toLowerCase())) out.push(`Removed ${l.category}`);
     if (a.reserve !== b.reserve) out.push(`Reserve: ${money(b.reserve, currency)} → ${money(a.reserve, currency)}`);
     if (total(a) !== total(b)) out.push(`Total: ${money(total(b), currency)} → ${money(total(a), currency)}`);
   } else if (d === "schedule") {

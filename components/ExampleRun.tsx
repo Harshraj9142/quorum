@@ -12,7 +12,13 @@ const LINES: { a: "C" | "A" | "E"; kind: string; text: string }[] = [
 ];
 
 const AVATAR = { C: "bg-mastermind", A: "bg-workhorse", E: "bg-devil" };
-const KIND = { assigned: "text-mastermind", delivered: "text-workhorse", fixed: "text-workhorse", flagged: "text-fall", approved: "text-rise" } as Record<string, string>;
+const KIND = {
+  assigned: "text-mastermind",
+  delivered: "text-workhorse",
+  fixed: "text-workhorse",
+  flagged: "text-fall",
+  approved: "text-rise",
+} as Record<string, string>;
 
 export default function ExampleRun() {
   return (
@@ -26,7 +32,10 @@ export default function ExampleRun() {
       <ol className="space-y-1 p-3" aria-label="Example agent log">
         {LINES.map((l, i) => (
           <li key={i} className="rise-in flex gap-3 rounded-lg bg-night/40 px-2 py-2" style={{ animationDelay: `${500 + i * 380}ms` }}>
-            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium text-night ${AVATAR[l.a]}`} aria-hidden>
+            <span
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium text-night ${AVATAR[l.a]}`}
+              aria-hidden
+            >
               {l.a}
             </span>
             <p className="text-sm leading-snug">
@@ -36,7 +45,9 @@ export default function ExampleRun() {
           </li>
         ))}
       </ol>
-      <figcaption className="border-t hairline px-4 py-3 text-xs text-ash">From a real run: an 8-year-old&apos;s terrace birthday · 35 guests · ₹25,000</figcaption>
+      <figcaption className="border-t hairline px-4 py-3 text-xs text-ash">
+        From a real run: an 8-year-old&apos;s terrace birthday · 35 guests · ₹25,000
+      </figcaption>
     </figure>
   );
 }

@@ -50,10 +50,9 @@ export default function Nav({ page = "home" }: { page?: "home" | "app" }) {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // underline the link of the section in the middle of the viewport (landing only)
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
+    const observer = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), {
+      rootMargin: "-45% 0px -50% 0px",
+    });
     if (page === "home") {
       navLinks.forEach(({ id }) => {
         const el = document.getElementById(id);
@@ -86,12 +85,7 @@ export default function Nav({ page = "home" }: { page?: "home" | "app" }) {
         <NavLink item={cta} className="nav-cta">
           {cta.label} <span aria-hidden="true">→</span>
         </NavLink>
-        <button
-          className="nav-burger"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
+        <button className="nav-burger" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)}>
           {open ? "Close" : "Menu"}
         </button>
       </nav>

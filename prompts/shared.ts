@@ -41,10 +41,16 @@ export function briefBlock(brief: Brief): string {
 export function planBlock(plan: Partial<Plan>): string {
   const parts: string[] = [];
   if (plan.schedule?.length)
-    parts.push(`SCHEDULE (start-end | title | owner | notes):\n${plan.schedule.map((s) => `${s.start}-${s.end} | ${s.title} | ${s.owner} | ${s.notes}`).join("\n")}`);
+    parts.push(
+      `SCHEDULE (start-end | title | owner | notes):\n${plan.schedule.map((s) => `${s.start}-${s.end} | ${s.title} | ${s.owner} | ${s.notes}`).join("\n")}`,
+    );
   if (plan.budget?.lines.length)
-    parts.push(`BUDGET (category | amount | notes):\n${plan.budget.lines.map((l) => `${l.category} | ${l.amount} | ${l.notes}`).join("\n")}\nreserve | ${plan.budget.reserve}`);
+    parts.push(
+      `BUDGET (category | amount | notes):\n${plan.budget.lines.map((l) => `${l.category} | ${l.amount} | ${l.notes}`).join("\n")}\nreserve | ${plan.budget.reserve}`,
+    );
   if (plan.checklist?.length)
-    parts.push(`CHECKLIST (due | task | category | owner):\n${plan.checklist.map((t) => `${t.due} | ${t.task} | ${t.category} | ${t.owner}`).join("\n")}`);
+    parts.push(
+      `CHECKLIST (due | task | category | owner):\n${plan.checklist.map((t) => `${t.due} | ${t.task} | ${t.category} | ${t.owner}`).join("\n")}`,
+    );
   return parts.join("\n\n") || "(nothing yet)";
 }

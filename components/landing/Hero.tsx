@@ -79,15 +79,7 @@ export default function Hero() {
 
   return (
     <section ref={root} className="hero" aria-labelledby="hero-title">
-      <ShaderCanvas
-        ref={shader}
-        src="/brand/hero.jpg"
-        mode={0}
-        focus={[0.5, 0.62]}
-        zoom={1.25}
-        initialDots={0}
-        className="hero-canvas"
-      />
+      <ShaderCanvas ref={shader} src="/brand/hero.jpg" mode={0} focus={[0.5, 0.62]} zoom={1.25} initialDots={0} className="hero-canvas" />
 
       <div className="hero-name">
         <p className="hero-wordmark hero-wordmark-m" aria-hidden="true">

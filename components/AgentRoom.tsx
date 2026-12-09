@@ -12,9 +12,30 @@ export interface LogEntry {
 }
 
 export const AGENTS: Record<AgentName, { name: string; alias: string; role: string; letter: string; color: string; ring: string }> = {
-  mastermind: { name: "Chair", alias: "Mastermind", role: "Breaks the job into steps and assigns them", letter: "C", color: "text-mastermind", ring: "bg-mastermind" },
-  workhorse: { name: "Analyst", alias: "Workhorse", role: "Builds the schedule, budget and checklist", letter: "A", color: "text-workhorse", ring: "bg-workhorse" },
-  devil: { name: "Examiner", alias: "Devil's Advocate", role: "Checks for mistakes and risks, sends work back", letter: "E", color: "text-devil", ring: "bg-devil" },
+  mastermind: {
+    name: "Chair",
+    alias: "Mastermind",
+    role: "Breaks the job into steps and assigns them",
+    letter: "C",
+    color: "text-mastermind",
+    ring: "bg-mastermind",
+  },
+  workhorse: {
+    name: "Analyst",
+    alias: "Workhorse",
+    role: "Builds the schedule, budget and checklist",
+    letter: "A",
+    color: "text-workhorse",
+    ring: "bg-workhorse",
+  },
+  devil: {
+    name: "Examiner",
+    alias: "Devil's Advocate",
+    role: "Checks for mistakes and risks, sends work back",
+    letter: "E",
+    color: "text-devil",
+    ring: "bg-devil",
+  },
 };
 
 const KIND_LABEL: Record<LogEntry["kind"], string> = {
@@ -68,9 +89,19 @@ export default function AgentRoom({
           const a = AGENTS[key];
           const isActive = active === key && phase === "running";
           const stat =
-            key === "mastermind" ? (counts.mastermind ? "Steps assigned" : "Waiting") : key === "workhorse" ? `${counts.workhorse} deliverable${counts.workhorse === 1 ? "" : "s"} handed in` : `${counts.devil} review${counts.devil === 1 ? "" : "s"} done`;
+            key === "mastermind"
+              ? counts.mastermind
+                ? "Steps assigned"
+                : "Waiting"
+              : key === "workhorse"
+                ? `${counts.workhorse} deliverable${counts.workhorse === 1 ? "" : "s"} handed in`
+                : `${counts.devil} review${counts.devil === 1 ? "" : "s"} done`;
           return (
-            <div key={key} className={`card p-4 transition ${isActive ? "border-paper/30" : ""}`} aria-current={isActive ? "step" : undefined}>
+            <div
+              key={key}
+              className={`card p-4 transition ${isActive ? "border-paper/30" : ""}`}
+              aria-current={isActive ? "step" : undefined}
+            >
               <div className="flex items-center gap-3">
                 <span className={`grid h-9 w-9 place-items-center rounded-full ${a.ring} font-medium text-night`} aria-hidden>
                   {a.letter}
@@ -82,7 +113,10 @@ export default function AgentRoom({
                   <p className="truncate text-xs text-ash">{a.role}</p>
                 </div>
                 <span className="ml-auto flex items-center gap-1.5 text-xs text-ash">
-                  <span className={`h-2 w-2 rounded-full ${isActive ? `${a.ring} pulse` : phase === "done" ? "bg-rise" : "bg-line"}`} aria-hidden />
+                  <span
+                    className={`h-2 w-2 rounded-full ${isActive ? `${a.ring} pulse` : phase === "done" ? "bg-rise" : "bg-line"}`}
+                    aria-hidden
+                  />
                   {isActive ? "working" : phase === "done" ? "done" : "idle"}
                 </span>
               </div>
@@ -92,7 +126,12 @@ export default function AgentRoom({
         })}
       </div>
 
-      <ol ref={listRef} className="card mt-3 max-h-[440px] space-y-1 overflow-y-auto p-3 sm:p-4" aria-live="polite" aria-label="Agent activity log">
+      <ol
+        ref={listRef}
+        className="card mt-3 max-h-[440px] space-y-1 overflow-y-auto p-3 sm:p-4"
+        aria-live="polite"
+        aria-label="Agent activity log"
+      >
         {log.map((entry) => (
           <LogRow key={entry.id} entry={entry} />
         ))}
@@ -112,7 +151,10 @@ const LogRow = memo(function LogRow({ entry }: { entry: LogEntry }) {
   const quiet = entry.kind === "status";
   return (
     <li className={`rise-in flex gap-3 rounded-lg px-2 py-2 ${quiet ? "" : "bg-night/40"}`}>
-      <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium ${quiet ? `border border-line ${a.color}` : `${a.ring} text-night`}`} aria-hidden>
+      <span
+        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.7rem] font-medium ${quiet ? `border border-line ${a.color}` : `${a.ring} text-night`}`}
+        aria-hidden
+      >
         {a.letter}
       </span>
       <div className="min-w-0 flex-1">
@@ -120,7 +162,13 @@ const LogRow = memo(function LogRow({ entry }: { entry: LogEntry }) {
           <span className="sr-only">
             {a.name} ({a.alias}):{" "}
           </span>
-          {!quiet && <span className={`mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}>{KIND_LABEL[entry.kind]}</span>}
+          {!quiet && (
+            <span
+              className={`mr-2 font-mono text-[0.68rem] uppercase tracking-wider ${entry.kind === "flag" || entry.kind === "sendback" ? "text-fall" : entry.kind === "pass" ? "text-rise" : a.color}`}
+            >
+              {KIND_LABEL[entry.kind]}
+            </span>
+          )}
           {entry.title}
         </p>
         {entry.detail && entry.detail.length > 0 && (

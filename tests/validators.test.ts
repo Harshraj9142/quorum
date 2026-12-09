@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { EventInput, Plan } from "@/lib/types";
-import { budgetTotal, checkBudget, checkChecklist, checkPlan, checkSchedule, holdBudget, holdChecklist, repairPlan, validateInput } from "@/lib/validators";
+import {
+  budgetTotal,
+  checkBudget,
+  checkChecklist,
+  checkPlan,
+  checkSchedule,
+  holdBudget,
+  holdChecklist,
+  repairPlan,
+  validateInput,
+} from "@/lib/validators";
 
 const TODAY = "2026-12-09";
 const input: EventInput = { eventType: "College tech fest", date: "2027-01-20", budget: 100000, guests: 300, currency: "INR" };
@@ -78,14 +88,21 @@ describe("rule checks", () => {
   });
 
   it("catches tasks due after the event and overdue tasks", () => {
-    const c = [...goodPlan.checklist, { task: "Print banners", due: "2027-01-25", category: "Printing", owner: "Host" }, { task: "Call sponsor", due: "2026-12-01", category: "Sponsors", owner: "Host" }];
+    const c = [
+      ...goodPlan.checklist,
+      { task: "Print banners", due: "2027-01-25", category: "Printing", owner: "Host" },
+      { task: "Call sponsor", due: "2026-12-01", category: "Sponsors", owner: "Host" },
+    ];
     const checks = checkChecklist(c, goodPlan.budget, input, TODAY).issues.map((i) => i.check);
     expect(checks).toContain("checklist-after-event");
     expect(checks).toContain("checklist-overdue");
   });
 
   it("catches budget lines that no task covers", () => {
-    const b = { ...goodPlan.budget, lines: [...goodPlan.budget.lines.slice(0, 2), { category: "Sound and lighting", amount: 15000, notes: "" }] };
+    const b = {
+      ...goodPlan.budget,
+      lines: [...goodPlan.budget.lines.slice(0, 2), { category: "Sound and lighting", amount: 15000, notes: "" }],
+    };
     const issues = checkChecklist(goodPlan.checklist, b, input, TODAY).issues;
     expect(issues.find((i) => i.check === "checklist-coverage")?.message).toContain("Sound and lighting");
   });
@@ -99,7 +116,13 @@ describe("repairPlan safety net", () => {
         { start: "10:00", end: "12:00", title: "B", owner: "", notes: "" },
         { start: "11:30", end: "11:00", title: "C", owner: "", notes: "" },
       ],
-      budget: { lines: [{ category: "Venue", amount: 90000, notes: "" }, { category: "Food", amount: 60000, notes: "" }], reserve: 0 },
+      budget: {
+        lines: [
+          { category: "Venue", amount: 90000, notes: "" },
+          { category: "Food", amount: 60000, notes: "" },
+        ],
+        reserve: 0,
+      },
       checklist: [...goodPlan.checklist, { task: "Late task", due: "2027-03-01", category: "Venue", owner: "" }],
     };
     const fixed = repairPlan(broken, input, hours, TODAY);
@@ -129,7 +152,12 @@ describe("holdBudget (runs after every budget fix)", () => {
   };
 
   it("puts the reserve back to 5% and takes the overspend from lines the fix didn't raise", () => {
-    const fixNoRaise = { ...fix, lines: fix.lines.map((l) => (l.category === "Food & cake" ? l : { ...l, amount: prev.lines.find((p) => p.category === l.category)!.amount })) };
+    const fixNoRaise = {
+      ...fix,
+      lines: fix.lines.map((l) =>
+        l.category === "Food & cake" ? l : { ...l, amount: prev.lines.find((p) => p.category === l.category)!.amount },
+      ),
+    };
     const { budget, note } = holdBudget(fixNoRaise, prev, 25000, "INR");
     expect(budgetTotal(budget)).toBe(25000);
     expect(budget.reserve).toBeGreaterThanOrEqual(1250);
@@ -172,7 +200,9 @@ describe("holdChecklist (runs after every checklist fix)", () => {
 
   it("brings back tasks a fix dropped without being asked", () => {
     // Modelled on the tech-fest run: a checklist fix also lost the first-aid kit and the rain tent, which nobody flagged.
-    const flagged = [{ message: "Volunteer roles miss child supervision.", fix: "Add a task to brief a volunteer to supervise the children." }];
+    const flagged = [
+      { message: "Volunteer roles miss child supervision.", fix: "Add a task to brief a volunteer to supervise the children." },
+    ];
     const next = [
       ...prev.filter((t) => !/first-aid|rain/.test(t.task)),
       { task: "Brief a volunteer to supervise the children", due: "2026-12-19", category: "Logistics", owner: "Host" },
@@ -186,7 +216,9 @@ describe("holdChecklist (runs after every checklist fix)", () => {
   });
 
   it("allows rewording, removals the reviewer asked for, and tasks whose budget line was removed", () => {
-    const flagged = [{ message: "Sending invitations to parents is redundant: the class group already has them.", fix: "Remove the invitations task." }];
+    const flagged = [
+      { message: "Sending invitations to parents is redundant: the class group already has them.", fix: "Remove the invitations task." },
+    ];
     const newBudget = { lines: budget.lines.filter((l) => l.category !== "Magician"), reserve: 8000 };
     const next = [
       { task: "Order the birthday cake and party snacks", due: "2026-12-18", category: "Food & cake", owner: "Host" }, // reworded

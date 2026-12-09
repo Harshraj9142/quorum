@@ -30,9 +30,21 @@ interface FormState {
 const EMPTY: FormState = { eventType: "", date: "", budget: "", guests: "", currency: "INR", notes: "" };
 
 const EXAMPLES: { label: string; days: number; budget: number; guests: number; notes: string }[] = [
-  { label: "College tech fest", days: 40, budget: 150000, guests: 400, notes: "Two seminar halls and an open-air stage. Mostly students, vegetarian food." },
+  {
+    label: "College tech fest",
+    days: 40,
+    budget: 150000,
+    guests: 400,
+    notes: "Two seminar halls and an open-air stage. Mostly students, vegetarian food.",
+  },
   { label: "Birthday party", days: 12, budget: 25000, guests: 35, notes: "8-year-old's party on our home terrace, evening." },
-  { label: "AI workshop", days: 20, budget: 40000, guests: 60, notes: "Hands-on session, everyone brings a laptop, needs charging points." },
+  {
+    label: "AI workshop",
+    days: 20,
+    budget: 40000,
+    guests: 60,
+    notes: "Hands-on session, everyone brings a laptop, needs charging points.",
+  },
   { label: "Wedding reception", days: 90, budget: 800000, guests: 250, notes: "" },
 ];
 
@@ -86,7 +98,14 @@ export default function Planner({ intro }: { intro: ReactNode }) {
   function fillExample(i: number) {
     const ex = EXAMPLES[i];
     const base = today || localToday();
-    setForm({ eventType: ex.label, date: plusDays(base, ex.days), budget: String(ex.budget), guests: String(ex.guests), currency: "INR", notes: ex.notes });
+    setForm({
+      eventType: ex.label,
+      date: plusDays(base, ex.days),
+      budget: String(ex.budget),
+      guests: String(ex.guests),
+      currency: "INR",
+      notes: ex.notes,
+    });
     setError("");
   }
 
@@ -154,12 +173,18 @@ export default function Planner({ intro }: { intro: ReactNode }) {
                 ? `Review ${ev.round} passed: no blockers or major issues (${ev.issues.length} minor note${ev.issues.length > 1 ? "s" : ""} kept as risks)`
                 : `Review ${ev.round} passed: every rule check and the risk review are clean`
               : `Review ${ev.round}: ${ev.issues.length} issue${ev.issues.length > 1 ? "s" : ""} to fix${actionable.length < ev.issues.length ? ` (${actionable.length} serious)` : ""} · ${ev.ruleChecks} rule checks + AI review`,
-            detail: ev.issues.slice(0, 8).map((i) => `${i.severity.toUpperCase()} · ${i.source === "rule" ? "rule check" : "AI review"} · ${i.message}`),
+            detail: ev.issues
+              .slice(0, 8)
+              .map((i) => `${i.severity.toUpperCase()} · ${i.source === "rule" ? "rule check" : "AI review"} · ${i.message}`),
           });
           break;
         }
         case "sendback":
-          push({ agent: "devil", kind: "sendback", title: `Sent the ${ev.deliverables.join(", ")} back to Analyst with ${ev.issueIds.length} fix request${ev.issueIds.length > 1 ? "s" : ""}` });
+          push({
+            agent: "devil",
+            kind: "sendback",
+            title: `Sent the ${ev.deliverables.join(", ")} back to Analyst with ${ev.issueIds.length} fix request${ev.issueIds.length > 1 ? "s" : ""}`,
+          });
           break;
         case "fixed": {
           const changes = diffDeliverable(ev.deliverable, ev.before, ev.after, c);
@@ -234,7 +259,13 @@ export default function Planner({ intro }: { intro: ReactNode }) {
       <section className="wrap grid gap-12 pt-32 pb-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-40" aria-label="Plan an event">
         <div>{intro}</div>
 
-        <form id="planner" onSubmit={submit} className="card rise-in p-5 shadow-2xl shadow-black/40 [animation-delay:200ms] sm:p-7 no-print" noValidate aria-describedby={error ? "form-error" : undefined}>
+        <form
+          id="planner"
+          onSubmit={submit}
+          className="card rise-in p-5 shadow-2xl shadow-black/40 [animation-delay:200ms] sm:p-7 no-print"
+          noValidate
+          aria-describedby={error ? "form-error" : undefined}
+        >
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-medium">Your event</h2>
             <ModeBadge mode={mode} />
@@ -256,7 +287,12 @@ export default function Planner({ intro }: { intro: ReactNode }) {
             />
             <div className="mt-2.5 flex flex-wrap gap-2" aria-label="Examples">
               {EXAMPLES.map((ex, i) => (
-                <button key={ex.label} type="button" onClick={() => fillExample(i)} className="rounded-full border border-line px-3 py-1 text-xs text-ash transition hover:border-ash hover:text-paper">
+                <button
+                  key={ex.label}
+                  type="button"
+                  onClick={() => fillExample(i)}
+                  className="rounded-full border border-line px-3 py-1 text-xs text-ash transition hover:border-ash hover:text-paper"
+                >
                   {ex.label}
                 </button>
               ))}
@@ -268,13 +304,32 @@ export default function Planner({ intro }: { intro: ReactNode }) {
               <label htmlFor="date" className="label">
                 Date
               </label>
-              <input id="date" type="date" className="field" min={today || undefined} value={form.date} onChange={(e) => set("date", e.target.value)} required />
+              <input
+                id="date"
+                type="date"
+                className="field"
+                min={today || undefined}
+                value={form.date}
+                onChange={(e) => set("date", e.target.value)}
+                required
+              />
             </div>
             <div>
               <label htmlFor="guests" className="label">
                 Guests
               </label>
-              <input id="guests" type="number" inputMode="numeric" min={1} max={100000} className="field num" placeholder="120" value={form.guests} onChange={(e) => set("guests", e.target.value)} required />
+              <input
+                id="guests"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100000}
+                className="field num"
+                placeholder="120"
+                value={form.guests}
+                onChange={(e) => set("guests", e.target.value)}
+                required
+              />
             </div>
           </div>
 
@@ -283,17 +338,30 @@ export default function Planner({ intro }: { intro: ReactNode }) {
               Total budget
             </label>
             <div className="flex gap-2">
-              <select aria-label="Currency" className="field w-24! shrink-0 px-3!" value={form.currency} onChange={(e) => set("currency", e.target.value as Currency)}>
+              <select
+                aria-label="Currency"
+                className="field w-24! shrink-0 px-3!"
+                value={form.currency}
+                onChange={(e) => set("currency", e.target.value as Currency)}
+              >
                 {CURRENCIES.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
-              <input id="budget" type="number" inputMode="numeric" min={1} className="field num" placeholder="50000" value={form.budget} onChange={(e) => set("budget", e.target.value)} required />
+              <input
+                id="budget"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                className="field num"
+                placeholder="50000"
+                value={form.budget}
+                onChange={(e) => set("budget", e.target.value)}
+                required
+              />
             </div>
             {Number(form.budget) > 0 && Number(form.guests) > 0 && (
-              <p className="mt-1.5 text-xs text-ash">
-                {money(Number(form.budget) / Number(form.guests), form.currency)} per guest
-              </p>
+              <p className="mt-1.5 text-xs text-ash">{money(Number(form.budget) / Number(form.guests), form.currency)} per guest</p>
             )}
           </div>
 
@@ -350,8 +418,14 @@ interface ModeInfo {
 function ModeBadge({ mode }: { mode: ModeInfo | null }) {
   if (!mode) return null;
   return mode.mode === "ai" ? (
-    <span className="chip max-w-[60%] text-rise" title={`Agents run on ${mode.provider === "gemini" ? "Google Gemini" : "Groq"}: ${mode.model}`}>
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rise" aria-hidden /> <span className="truncate">{mode.provider === "gemini" ? "Gemini" : "Groq"} · {mode.model}</span>
+    <span
+      className="chip max-w-[60%] text-rise"
+      title={`Agents run on ${mode.provider === "gemini" ? "Google Gemini" : "Groq"}: ${mode.model}`}
+    >
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rise" aria-hidden />{" "}
+      <span className="truncate">
+        {mode.provider === "gemini" ? "Gemini" : "Groq"} · {mode.model}
+      </span>
     </span>
   ) : (
     <span className="chip text-amber" title="No model key configured: rule-based agents are used">

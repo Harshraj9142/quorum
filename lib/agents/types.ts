@@ -12,5 +12,14 @@ export interface Agents {
   work(step: Step, input: EventInput, brief: Brief, plan: Plan, today: string): Promise<Plan[Deliverable]>;
   /** Fixes every flagged deliverable in one pass; returns only the revised parts. */
   fix(deliverables: Deliverable[], issues: Issue[], input: EventInput, brief: Brief, plan: Plan, today: string): Promise<Partial<Plan>>;
-  review(round: number, input: EventInput, brief: Brief, plan: Plan, facts: string[], ruleIssues: Issue[], previous: Issue[], today: string): Promise<ReviewOutput>;
+  review(
+    round: number,
+    input: EventInput,
+    brief: Brief,
+    plan: Plan,
+    facts: string[],
+    ruleIssues: Issue[],
+    previous: Issue[],
+    today: string,
+  ): Promise<ReviewOutput>;
 }

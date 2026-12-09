@@ -27,7 +27,8 @@ export default function AppPage() {
                 Tell Quorum about your event. <span className="text-ash">They take it from there.</span>
               </h1>
               <p className="rise-in mt-6 max-w-xl text-lg leading-relaxed text-paper/75 [animation-delay:160ms]">
-                Four details are enough. Add a note for anything special, like the venue, food or a theme. A plan takes about a minute, and you can watch every hand-off while it happens.
+                Four details are enough. Add a note for anything special, like the venue, food or a theme. A plan takes about a minute, and
+                you can watch every hand-off while it happens.
               </p>
               <ul className="rise-in mt-8 space-y-3 text-sm [animation-delay:240ms]">
                 {AGENTS_COPY.map((a) => (
