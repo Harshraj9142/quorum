@@ -1,0 +1,1 @@
+Quorum: an AI event planner with a built-in skeptic. Chair (Mastermind), Analyst (Workhorse) and Examiner (Devil's Advocate).
