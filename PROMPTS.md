@@ -27,6 +27,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 14 | Raise the AI evaluation score | Replay cache, code splitting, security headers, 34 tests |
 | 15 | Second pass on the score | Strict CSP, request limits, Prettier, route and Groq tests, 44 tests |
 | 16 | Audit-driven fixes | Lighthouse findings fixed, link previews, 51 tests, 85% coverage |
+| 17 | Continuous integration | GitHub Actions runs every check on every push |
 
 ---
 
@@ -207,6 +208,16 @@ Tried and dropped: recompressing the hero photo saved only 12% (it's full of fil
 - **Link previews:** an Open Graph and Twitter image, title and description, `robots.txt` (keeps crawlers off `/api/`) and a sitemap.
 
 Left as is: the landing page's slow paint comes from its intro animation, and changing it would change how the landing page looks.
+
+---
+
+## 17. Continuous integration
+
+> **Goal:** Run every check on GitHub for every push, not just on my machine.
+> **Requirements:** lint, typecheck, format check, tests with coverage and a production build, with no API key in CI (the offline agents cover the tests and the build).
+> **Done when:** the workflow is green on `main`.
+
+**Produced:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml). The first run failed at typecheck: Next.js generates route types such as `LayoutProps` into `.next/`, which a fresh checkout doesn't have. `npm run typecheck` now runs `next typegen` first. Verified in a clean clone, then green on GitHub.
 
 ---
 
