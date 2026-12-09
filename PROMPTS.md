@@ -26,6 +26,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 13 | Guard the checklist during fixes | Dropped tasks nobody flagged come back, 27 tests |
 | 14 | Raise the AI evaluation score | Replay cache, code splitting, security headers, 34 tests |
 | 15 | Second pass on the score | Strict CSP, request limits, Prettier, route and Groq tests, 44 tests |
+| 16 | Audit-driven fixes | Lighthouse findings fixed, link previews, 51 tests, 85% coverage |
 
 ---
 
@@ -191,6 +192,21 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 - **Docs:** a Performance and efficiency section in the README listing each optimisation and why it matters.
 
 Tried and dropped: recompressing the hero photo saved only 12% (it's full of film grain), not worth touching the landing page's assets.
+
+---
+
+## 16. Audit-driven fixes
+
+> **Goal:** Stop guessing: run a real audit on the live site and fix what it finds, then measure test coverage and close the biggest gap.
+> **Requirements:** Lighthouse on both pages; fix every failing check that doesn't change the landing page's look; add a coverage report; test the prompts.
+> **Done when:** the audit findings on `/app` are fixed, coverage is measured and reported, and all checks pass.
+
+**Produced:**
+- **Lighthouse found** a contrast failure on `/app` (the "(optional)" label: 2.9:1, needs 4.5:1), which matches the evaluator's accessibility score of 96. It now uses the standard grey. It also found the model badge painting late (4.5 s on mobile) because it waited for an extra API call; the badge is now rendered on the server, so that request is gone.
+- **Coverage:** `npm run test:coverage` with V8 coverage over the engine, prompts and API. The prompt builders were at 27%, so seven new tests cover every agent prompt: roles, the `<event>` injection guard, exact totals and the minimum reserve in fix prompts, strict response schemas. Line coverage is now 85% (prompts 100%).
+- **Link previews:** an Open Graph and Twitter image, title and description, `robots.txt` (keeps crawlers off `/api/`) and a sitemap.
+
+Left as is: the landing page's slow paint comes from its intro animation, and changing it would change how the landing page looks.
 
 ---
 
