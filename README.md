@@ -11,7 +11,7 @@
   <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
 </p>
 
-**🔗 Live app: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** · **▶️ Planner: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app)** · **📝 Prompt log:** [PROMPTS.md](PROMPTS.md) · **🤖 Agent prompts:** [`prompts/`](prompts/) · **💼 LinkedIn:** LINKEDIN_URL_TBD
+**🔗 Live app: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** · **▶️ Planner: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app)** · **📝 Prompt log:** [PROMPTS.md](PROMPTS.md) · **🤖 Agent prompts:** [`prompts/`](prompts/) · **💼 LinkedIn:** [launch post](https://www.linkedin.com/feed/update/urn:li:activity:7536304002309873664/)
 
 ![Live demo: a birthday party planned on the deployed app. Chair assigns, Analyst delivers, Examiner sends work back, the budget guard steps in, and the plan is signed off with schedule, budget and review log](docs/demo.gif)
 
