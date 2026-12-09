@@ -1,15 +1,10 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef } from "react";
+import type { LogEntry } from "@/lib/plan-stream";
 import type { AgentName } from "@/lib/types";
 
-export interface LogEntry {
-  id: number;
-  agent: AgentName;
-  kind: "status" | "brief" | "done" | "flag" | "pass" | "sendback" | "fixed";
-  title: string;
-  detail?: string[];
-}
+export type { LogEntry };
 
 export const AGENTS: Record<AgentName, { name: string; alias: string; role: string; letter: string; color: string; ring: string }> = {
   mastermind: {

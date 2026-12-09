@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import HeroField from "@/components/HeroField";
 import Footer from "@/components/landing/Footer";
 import Nav from "@/components/landing/Nav";
-import Planner, { type ModeInfo } from "@/components/Planner";
+import type { ModeInfo } from "@/components/ModeBadge";
+import Planner from "@/components/Planner";
 import { activeModel, activeProvider } from "@/lib/llm";
 import { AGENTS_COPY } from "@/lib/site";
 
