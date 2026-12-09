@@ -47,9 +47,7 @@ export default function Hero() {
         delay: 0.15,
         onUpdate: () => shader.current?.setDots(reveal.d),
       });
-      // 2. text fades in
-      gsap.from(".hero-name > *", { opacity: 0, y: 24, filter: "blur(8px)", duration: 1, ease: "power3.out", stagger: 0.08, delay: 1.1 });
-      gsap.from(".hero-foot > *", { opacity: 0, y: 16, duration: 0.8, ease: "power3.out", stagger: 0.08, delay: 1.5 });
+      // 2. the text fade-in lives in landing.css (hero-in), so it starts with the first paint
 
       // 3. pinned scroll scene: scrolling drives the shader's "walk through the door"
       const tl = gsap.timeline({
