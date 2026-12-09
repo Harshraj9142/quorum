@@ -7,7 +7,6 @@ import { describeEvent, readPlanStream, type LogDraft, type LogEntry } from "@/l
 import type { AgentEvent, AgentName, Currency, FinalResult } from "@/lib/types";
 import { CURRENCIES, addDays, money, validateInput } from "@/lib/validators";
 import AgentRoom from "./AgentRoom";
-import ModeBadge, { type ModeInfo } from "./ModeBadge";
 import type { FixRecord } from "./Results";
 
 // The results view (tabs, exports, calendar) is only needed once a plan finishes, so it is split
@@ -38,8 +37,7 @@ function localToday(): string {
 
 let seq = 0;
 
-/** `mode` is resolved on the server from the environment, so the badge ships in the HTML with no extra request. */
-export default function Planner({ intro, mode }: { intro: ReactNode; mode: ModeInfo }) {
+export default function Planner({ intro }: { intro: ReactNode }) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const today = useSyncExternalStore(noSubscribe, localToday, () => "");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -169,9 +167,9 @@ export default function Planner({ intro, mode }: { intro: ReactNode; mode: ModeI
           noValidate
           aria-describedby={error ? "form-error" : undefined}
         >
-          <div className="flex items-center justify-between gap-3">
+          <div>
             <h2 className="text-lg font-medium">Your event</h2>
-            <ModeBadge mode={mode} />
+            <p className="mt-1 text-sm text-ash">Four details in, one checked plan out.</p>
           </div>
 
           <div className="mt-5">
@@ -194,7 +192,7 @@ export default function Planner({ intro, mode }: { intro: ReactNode; mode: ModeI
                   key={ex.label}
                   type="button"
                   onClick={() => fillExample(i)}
-                  className="rounded-full border border-line px-3 py-1 text-xs text-ash transition hover:border-ash hover:text-paper"
+                  className={`example-chip ${form.eventType === ex.label ? "is-picked" : ""}`}
                 >
                   {ex.label}
                 </button>
@@ -290,8 +288,14 @@ export default function Planner({ intro, mode }: { intro: ReactNode; mode: ModeI
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="submit" className="btn btn-primary flex-1" disabled={running}>
-              {running ? "Agents at work…" : "Plan my event"}
+            <button type="submit" className="btn btn-primary plan-button h-12 flex-1 text-base" disabled={running}>
+              {running ? (
+                "Agents at work…"
+              ) : (
+                <>
+                  Plan my event <span aria-hidden>→</span>
+                </>
+              )}
             </button>
             {running && (
               <button type="button" className="btn btn-ghost" onClick={stop}>

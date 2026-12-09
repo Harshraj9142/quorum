@@ -5,7 +5,7 @@
 <p>
   <a href="https://quorum-trio.vercel.app/app"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app%2Fapp-111?logo=vercel&logoColor=white"></a>
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="68 tests passing" src="https://img.shields.io/badge/tests-68%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="67 tests passing" src="https://img.shields.io/badge/tests-67%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
   <img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/a11y-Lighthouse%20100-2ea44f?logo=lighthouse&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
@@ -23,7 +23,7 @@
 
 ## At a glance
 
-| 3 agents | 237–383 | 7–9 | 100% | 68 · 85% | 100 |
+| 3 agents | 237–383 | 7–9 | 100% | 67 · 85% | 100 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | Chair, Analyst, Examiner, each with its official role | rule checks per plan, run in code (live runs) | model calls for a whole plan | of finished plans add up to the rupee with a ≥5% reserve | tests · line coverage, run in CI | Lighthouse accessibility, best practices and SEO |
 
@@ -52,7 +52,7 @@
 | **Code quality** | Strict TypeScript, ESLint, Prettier, small single-purpose modules (no file over ~310 lines): plan rules split into [`lib/rules/`](lib/rules/), stream parsing and log text in a pure, tested [`lib/plan-stream.ts`](lib/plan-stream.ts), one file per results tab, named limits, `npm run check`, green [CI](.github/workflows/ci.yml) on every push |
 | **Security** | Server-only key handling, a same-origin CSP and security headers, request size and type limits, input validated twice, an injection guard on user text, rate limiting, `npm audit` in CI: [Security](#security) · [SECURITY.md](SECURITY.md) |
 | **Efficiency** | Rule checks cost zero tokens, compact prompts, per-step output caps, one fix pass per round, token-aware model routing, a replay cache, a code-split UI: [Performance and efficiency](#performance-and-efficiency) |
-| **Testing** | 68 tests in 10 suites (engine, prompts, API, model client, stream client and UI components), 85% line coverage, all in CI: [Testing](#testing) |
+| **Testing** | 67 tests in 10 suites (engine, prompts, API, model client, stream client and UI components), 85% line coverage, all in CI: [Testing](#testing) |
 | **Accessibility** | Lighthouse 100 on both pages, automated axe checks on the UI components in the test suite (zero violations), labelled inputs, keyboard tabs, a live region for the agent log, reduced motion: [Accessibility](#accessibility) |
 
 ## The challenge
@@ -188,7 +188,7 @@ The first review sends everything back. Later reviews mainly verify earlier fixe
 | Devil's Advocate checks mistakes and risks | **Examiner** runs dozens of **deterministic checks in code** per review (76–104 in our test runs) plus an **AI risk review** (realistic costs, missing essentials, safety, weather, lead times) | Review log tab · [`lib/validators.ts`](lib/validators.ts) · [`prompts/devils-advocate.ts`](prompts/devils-advocate.ts) |
 | …and sends work back to be fixed | Flagged sections go back with exact instructions; every fix is re-checked by code and verified by the reviewer, for up to 3 reviews | Agent room → "sent back" / "fixed" · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
 | Schedule, budget split, checklist | Timeline, a budget bar and table that add up to the rupee, and a checklist grouped by due date | Results tabs · [`components/results/`](components/results/) |
-| Practical, checked, ready to use | No hard rule failures in a finished plan. Export to calendar (.ics), print/PDF, copy as text, download JSON, tick tasks off (saved in your browser) | Results → action buttons · [`lib/export.ts`](lib/export.ts) |
+| Practical, checked, ready to use | No hard rule failures in a finished plan. Export to calendar (.ics), a designed PDF report, copy as text, download JSON, tick tasks off (saved in your browser) | Results → action buttons · [`lib/export.ts`](lib/export.ts) |
 | Deployed | Next.js on Vercel, Groq key held on the server only | App: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app) · landing: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/) |
 
 ## What makes it different
@@ -248,7 +248,7 @@ Model calls are the slow, rate-limited part, so most of the work goes into makin
 | Stop on disconnect | When the browser goes away (Stop button, closed tab), the agent loop ends at its next step and nothing more is sent | No model calls or quota spent on a plan nobody will see |
 | Lean requests and responses | gpt-oss runs at low reasoning effort, and `include_reasoning: false` keeps the unused reasoning text out of every response (with an automatic retry without it if a model ever rejects the flag) | Fewer tokens counted per call, smaller responses |
 | Replay cache | An identical request within 15 minutes is replayed from an in-memory LRU cache, without counting against the rate limit | Repeat demos cost no model calls |
-| Client | The model badge is rendered on the server (no extra request on load), the results view is code-split and preloaded while the agents work, log rows are memoised, the hero image is preloaded, and the canvas animation pauses off screen or with reduced motion | Faster first load, no re-render of the whole log on each event |
+| Client | No extra request on page load, the results view is code-split and preloaded while the agents work, log rows are memoised, the hero image is preloaded, and the canvas animation pauses off screen or with reduced motion | Faster first load, no re-render of the whole log on each event |
 
 A typical run on Groq's free tier takes 7–9 model calls and 20–60 seconds. Everything streams, so the agent room shows progress the whole time.
 
@@ -263,13 +263,13 @@ The landing page's performance score is held back by its intro animation, which 
 
 ## Testing
 
-`npm test` runs **68 tests in 10 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
+`npm test` runs **67 tests in 10 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
 
 | Suite | Tests | What it checks |
 | --- | :-: | --- |
 | [`validators.test.ts`](tests/validators.test.ts) | 17 | Input validation, every rule check, the safety repair, the budget guard (a replay of a live run where a fix deleted the reserve) and the checklist guard (modelled on a run where a fix lost the first-aid kit and rain tent) |
 | [`prompts.test.ts`](tests/prompts.test.ts) | 7 | Every agent prompt: roles, the `<event>` injection guard, earlier work passed to later steps, exact totals and the minimum reserve in fix prompts, strict response schemas |
-| [`ui.test.tsx`](tests/ui.test.tsx) | 4 | UI components in a simulated browser: the agent room's live region and role labels, results tabs with arrow keys and one visible panel, every export button, the model badge; each checked with axe-core for accessibility violations |
+| [`ui.test.tsx`](tests/ui.test.tsx) | 3 | UI components in a simulated browser: the agent room's live region and role labels, results tabs with arrow keys and one visible panel, every export button; each checked with axe-core for accessibility violations |
 | [`helpers.test.ts`](tests/helpers.test.ts) | 6 | Model output parsing and export helpers |
 | [`route.test.ts`](tests/route.test.ts) | 6 | `POST /api/plan`: 415 / 413 / 400 rejections, validation, NDJSON streaming, cache replay, the rate limit, a client disconnecting mid-stream |
 | [`groq.test.ts`](tests/groq.test.ts) | 11 | The Groq client with a mocked network: the model chain, primary model, fallback on a rate limit, hand-off to the extra model on daily limits, fail fast on a bad key or a daily limit, retry-hint parsing, the request shape (low reasoning, no reasoning text) and its self-healing fallback |
@@ -293,7 +293,7 @@ Full details in [SECURITY.md](SECURITY.md).
 
 ## Accessibility
 
-Lighthouse scores both pages **100** for accessibility, and the test suite runs **axe-core** on the agent room, results view and model badge (zero violations). Inputs are labelled, errors are announced with `role="alert"`, results tabs are keyboard-navigable with the arrow keys, the agent log is an `aria-live` region, focus moves to the result, focus rings are visible, a skip link jumps to the content, motion respects `prefers-reduced-motion`, and there's a print stylesheet for the plan.
+Lighthouse scores both pages **100** for accessibility, and the test suite runs **axe-core** on the agent room and results view (zero violations). Inputs are labelled, errors are announced with `role="alert"`, results tabs are keyboard-navigable with the arrow keys, the agent log is an `aria-live` region, focus moves to the result, focus rings are visible, a skip link jumps to the content, motion respects `prefers-reduced-motion`, and there's a print stylesheet for the plan.
 
 ## How it was built (with AI)
 
@@ -324,7 +324,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` · `npm start` | Production build and server |
-| `npm test` | 68 tests |
+| `npm test` | 67 tests |
 | `npm run test:coverage` | Tests with a coverage report |
 | `npm run check` | Lint + typecheck + Prettier check + tests (what CI runs, minus the build) |
 | `npm run format` | Format the code with Prettier |
@@ -350,7 +350,7 @@ npm run dev                  # http://localhost:3000
 
 ```
 app/                 landing (/), planner (/app), error and 404 pages, robots, sitemap, /api/plan (streams agent events)
-components/          Planner (form), AgentRoom (live log), Results (tabs, exports), ModeBadge, ExampleRun
+components/          Planner (form), AgentRoom (live log), Results (tabs, exports, PDF report), ExampleRun
 components/results/  one file per results tab (schedule, budget, checklist, review log, risks)
 components/landing/  hero (WebGL door scene), nav, footer, how-it-works, "a real run"
 lib/                 orchestrator, plan-stream (stream reader + log text), Groq/Gemini clients, cache, exports, examples

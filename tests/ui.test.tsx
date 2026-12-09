@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import AgentRoom from "@/components/AgentRoom";
-import ModeBadge from "@/components/ModeBadge";
 import Results from "@/components/Results";
 import { runTrio } from "@/lib/orchestrator";
 import type { LogEntry } from "@/lib/plan-stream";
@@ -66,15 +65,5 @@ describe("Results (checked plan)", () => {
     render(<Results result={await plan()} fixes={[]} />);
     for (const name of [/Add to calendar/, /Copy as text/, /Download PDF report/, /Download JSON/])
       expect(screen.getByRole("button", { name })).toBeTruthy();
-  });
-});
-
-describe("ModeBadge", () => {
-  it("says which model runs the agents, or that the offline agents are in use", async () => {
-    const { container, rerender } = render(<ModeBadge mode={{ mode: "ai", provider: "groq", model: "openai/gpt-oss-120b" }} />);
-    expect(container.textContent).toContain("Groq · openai/gpt-oss-120b");
-    await expectAccessible(container);
-    rerender(<ModeBadge mode={{ mode: "offline", provider: null, model: null }} />);
-    expect(container.textContent).toContain("Offline agents");
   });
 });
