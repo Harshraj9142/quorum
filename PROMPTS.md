@@ -29,6 +29,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 16 | Audit-driven fixes | Lighthouse findings fixed, link previews, 51 tests, 85% coverage |
 | 17 | Continuous integration | GitHub Actions runs every check on every push |
 | 18 | Robustness and structure | Error and 404 pages, server-only guards, SECURITY.md, npm audit in CI, results split into files |
+| 19 | Final README and end-to-end check | README rewritten, one branch restored, every plan's budget settled exactly |
 
 ---
 
@@ -233,6 +234,22 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 - `import "server-only"` in `lib/groq.ts`, `lib/gemini.ts` and `lib/llm.ts`, so importing them from browser code fails the build (tests use a stub).
 - [`SECURITY.md`](SECURITY.md), which lists how keys, input, prompt injection, rate limits, headers and data are handled. Dependabot was added too, then removed within minutes: its update PRs each create a branch, and the event allows one branch. CI runs `npm audit` on runtime dependencies instead.
 - `components/results/`: one file per tab (schedule, budget, checklist, review log, risks) plus a shared type; `Results.tsx` went from 434 to about 190 lines. Clicked through all five tabs and ticked a checklist task in a production build to confirm.
+
+---
+
+## 19. Final README and end-to-end check
+
+> **Goal:** Make the README the best it can be, verify everything end to end, score the project honestly and fix what falls short.
+> **Requirements:** check the repo against the event rules, every README link, the live site and a real live run; make every claim in the README true, by changing the code where needed.
+> **Done when:** the repo has one branch, all links resolve, a live run signs off with every tab working, and all checks pass.
+
+**Found and fixed:**
+- **One-branch rule:** Dependabot had opened six update PRs, each on its own branch. They were closed and their branches deleted (back to `main` only), and Dependabot was replaced by `npm audit` in CI.
+- **An overstated claim:** "every plan adds up to the rupee with a 5% reserve" wasn't guaranteed: a shortfall under 3% isn't flagged and a low reserve is a "major", not a blocker. Instead of softening the claim, the orchestrator now settles the budget with the tested budget guard before delivery, and the end-to-end test checks three events for an exact total and a reserve of at least 5%.
+
+**Verified:** one public branch, 4.8 MB, no secrets, no co-author lines, every commit inside the event window, `npm audit` clean, CI green, every link in the README and this log resolves, and a live College tech fest run signed off (11 issues caught, 9 fixed, 315 rule checks, budget exactly ₹1,50,000) with all five result tabs and all four exports present.
+
+**README:** rewritten around two evidence tables (judging criteria and engineering checks), an at-a-glance strip, a per-suite test table, separate security and accessibility sections, a scripts table and next steps.
 
 ---
 
