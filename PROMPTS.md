@@ -30,6 +30,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 17 | Continuous integration | GitHub Actions runs every check on every push |
 | 18 | Robustness and structure | Error and 404 pages, server-only guards, SECURITY.md, npm audit in CI, results split into files |
 | 19 | Final README and end-to-end check | README rewritten, one branch restored, every plan's budget settled exactly |
+| 20 | Code quality pass | Rules split into modules, pure stream client, Planner slimmed, 57 tests |
 
 ---
 
@@ -250,6 +251,20 @@ Left as is: the landing page's slow paint comes from its intro animation, and ch
 **Verified:** one public branch, 4.8 MB, no secrets, no co-author lines, every commit inside the event window, `npm audit` clean, CI green, every link in the README and this log resolves, and a live College tech fest run signed off (11 issues caught, 9 fixed, 315 rule checks, budget exactly ₹1,50,000) with all five result tabs and all four exports present.
 
 **README:** rewritten around two evidence tables (judging criteria and engineering checks), an at-a-glance strip, a per-suite test table, separate security and accessibility sections, a scripts table and next steps.
+
+---
+
+## 20. Code quality pass
+
+> **Goal:** Raise code quality further: smaller, single-purpose modules that are easy to read and test.
+> **Requirements:** split the two largest files without changing behaviour; keep every import path working; test anything that becomes testable; verify the UI end to end.
+> **Done when:** no file is a grab-bag of concerns, lint and typecheck are clean, all tests pass, and a full run works in a production build.
+
+**Produced:**
+- `lib/validators.ts` (561 lines, five jobs) became six modules in [`lib/rules/`](lib/rules/): `units`, `input`, `normalize`, `checks`, `guards`, `repair`. `lib/validators.ts` re-exports them, so no import changed. A doc comment that had drifted onto the wrong function moved back to `repairPlan`.
+- `components/Planner.tsx` (420 lines) lost its 90-line event switch and hand-written stream reader to a pure module, [`lib/plan-stream.ts`](lib/plan-stream.ts) (`readPlanStream`, `describeEvent`, `summarize`), which now also handles a final line without a newline. The model badge became `components/ModeBadge.tsx`, the examples moved to `lib/examples.ts`, and a duplicate date helper was replaced by the existing `addDays`. Planner is now about 310 lines.
+- Six new tests for the stream module, including events split across chunks and a ₹ sign split between chunks. 57 tests pass.
+- Verified in a production build with a headless browser: a full run shows every log line type (assigned, delivered, flagged, sent back, fixed with its diff, approved, signed off), all five result tabs render, and there are no console errors.
 
 ---
 

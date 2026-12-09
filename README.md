@@ -5,7 +5,7 @@
 <p>
   <a href="https://quorum-trio.vercel.app/app"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app%2Fapp-111?logo=vercel&logoColor=white"></a>
   <a href="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Harshraj9142/quorum/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="51 tests passing" src="https://img.shields.io/badge/tests-51%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="57 tests passing" src="https://img.shields.io/badge/tests-57%20passing-2ea44f?logo=vitest&logoColor=white">
   <img alt="85% line coverage" src="https://img.shields.io/badge/coverage-85%25%20lines-2ea44f">
   <img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/a11y-Lighthouse%20100-2ea44f?logo=lighthouse&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
@@ -23,7 +23,7 @@
 
 ## At a glance
 
-| 3 agents | 237–383 | 7–9 | 100% | 51 · 85% | 100 |
+| 3 agents | 237–383 | 7–9 | 100% | 57 · 85% | 100 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
 | Chair, Analyst, Examiner, each with its official role | rule checks per plan, run in code (live runs) | model calls for a whole plan | of finished plans add up to the rupee with a ≥5% reserve | tests · line coverage, run in CI | Lighthouse accessibility, best practices and SEO |
 
@@ -49,10 +49,10 @@
 | Area | Evidence |
 | --- | --- |
 | **Problem alignment** | All four inputs, all three roles with their official names, all three outputs, deployed: [Requirement coverage](#requirement-coverage) |
-| **Code quality** | Strict TypeScript, ESLint, Prettier, one module per concern (orchestrator, validators, agents, prompts, exports), one file per results tab, named limits, `npm run check`, green [CI](.github/workflows/ci.yml) on every push |
+| **Code quality** | Strict TypeScript, ESLint, Prettier, small single-purpose modules (no file over ~310 lines): plan rules split into [`lib/rules/`](lib/rules/), stream parsing and log text in a pure, tested [`lib/plan-stream.ts`](lib/plan-stream.ts), one file per results tab, named limits, `npm run check`, green [CI](.github/workflows/ci.yml) on every push |
 | **Security** | Server-only key handling, a same-origin CSP and security headers, request size and type limits, input validated twice, an injection guard on user text, rate limiting, `npm audit` in CI: [Security](#security) · [SECURITY.md](SECURITY.md) |
 | **Efficiency** | Rule checks cost zero tokens, compact prompts, per-step output caps, one fix pass per round, token-aware model routing, a replay cache, a code-split UI: [Performance and efficiency](#performance-and-efficiency) |
-| **Testing** | 51 tests in 8 suites, 85% line coverage of the engine, prompts and API, all in CI: [Testing](#testing) |
+| **Testing** | 57 tests in 9 suites, 85% line coverage of the engine, prompts, API and stream client, all in CI: [Testing](#testing) |
 | **Accessibility** | Lighthouse 100 on both pages, labelled inputs, keyboard tabs, a live region for the agent log, reduced motion: [Accessibility](#accessibility) |
 
 ## The challenge
@@ -259,7 +259,7 @@ The landing page's performance score is held back by its intro animation, which 
 
 ## Testing
 
-`npm test` runs **51 tests in 8 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts and API (100% of the prompt builders). GitHub Actions runs them on every push.
+`npm test` runs **57 tests in 9 suites**; `npm run test:coverage` reports **85% line coverage** of the engine, prompts, API and stream client (100% of the prompt builders). GitHub Actions runs them on every push.
 
 | Suite | Tests | What it checks |
 | --- | :-: | --- |
@@ -268,7 +268,8 @@ The landing page's performance score is held back by its intro animation, which 
 | [`helpers.test.ts`](tests/helpers.test.ts) | 6 | Model output parsing and export helpers |
 | [`route.test.ts`](tests/route.test.ts) | 5 | `POST /api/plan`: 415 / 413 / 400 rejections, validation, NDJSON streaming, cache replay, the rate limit |
 | [`groq.test.ts`](tests/groq.test.ts) | 5 | The Groq client with a mocked network: primary model, fallback on a rate limit, fail fast on a bad key |
-| [`orchestrator.test.ts`](tests/orchestrator.test.ts) | 4 | The full agent loop in order, send-back and fix on a tight budget, the brief sanitiser |
+| [`plan-stream.test.ts`](tests/plan-stream.test.ts) | 6 | The browser's stream reader (events split across chunks, multi-byte characters) and the agent-room text for every event |
+| [`orchestrator.test.ts`](tests/orchestrator.test.ts) | 4 | The full agent loop in order, send-back and fix on a tight budget, an exact budget with a ≥5% reserve for three events, the brief sanitiser |
 | [`cache.test.ts`](tests/cache.test.ts) | 4 | The replay cache (expiry, LRU eviction) and the sliding-window rate limiter |
 | [`export.test.ts`](tests/export.test.ts) | 3 | The calendar file (RFC 5545 escaping and folding), the text export, before → after diffs |
 
@@ -291,7 +292,7 @@ Lighthouse scores both pages **100** for accessibility. Inputs are labelled, err
 
 ## How it was built (with AI)
 
-Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–19) is in [PROMPTS.md](PROMPTS.md).
+Built during the event window (9 Dec 2026, 9:00 AM–2:00 PM IST) with **Claude Code**, one structured prompt per step. Every step (0–20) is in [PROMPTS.md](PROMPTS.md).
 
 1. **Plan first.** The problem statement went in together with the judging rubric. The first prompt asked for a requirement checklist, an approach with a twist, and a timed plan. "Check maths in code, not with the model" came from there.
 2. **Engine before UI.** Types, rule checks, agent prompts, the orchestrator and a streaming API were built and tested end to end with offline agents before any screen existed.
@@ -318,7 +319,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` · `npm start` | Production build and server |
-| `npm test` | 51 tests |
+| `npm test` | 57 tests |
 | `npm run test:coverage` | Tests with a coverage report |
 | `npm run check` | Lint + typecheck + Prettier check + tests (what CI runs, minus the build) |
 | `npm run format` | Format the code with Prettier |
@@ -343,13 +344,14 @@ npm run dev                  # http://localhost:3000
 
 ```
 app/                 landing (/), planner (/app), error and 404 pages, robots, sitemap, /api/plan (streams agent events)
-components/          Planner (form + stream), AgentRoom (live log), Results (tabs, exports), ExampleRun
+components/          Planner (form), AgentRoom (live log), Results (tabs, exports), ModeBadge, ExampleRun
 components/results/  one file per results tab (schedule, budget, checklist, review log, risks)
 components/landing/  hero (WebGL door scene), nav, footer, how-it-works, "a real run"
-lib/                 orchestrator, validators (rule checks, guards, safety repair), Groq/Gemini clients, cache, exports
+lib/                 orchestrator, plan-stream (stream reader + log text), Groq/Gemini clients, cache, exports, examples
+lib/rules/           units, input validation, normalising model output, rule checks, guards, safety repair
 lib/agents/          model-backed and offline versions of the three agents (one shared interface)
 prompts/             Chair, Analyst and Examiner prompts + JSON response schemas
-tests/               8 Vitest suites
+tests/               9 Vitest suites
 docs/                demo.gif and screenshots used in this README
 public/brand/        landing photos
 ```
