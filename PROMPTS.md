@@ -2,7 +2,7 @@
 
 How Quorum was built with an AI coding agent (Claude Code), one structured prompt per step.
 
-**Built:** 9 Dec 2026, 9:00 AM–2:00 PM IST · **Tool:** Claude Code · **In-app model:** Groq (`openai/gpt-oss-120b`, fallback `openai/gpt-oss-20b`)
+**Built:** 9 Dec 2026, 9:00 AM–2:00 PM IST · **Tool:** Claude Code · **In-app model:** Groq (`openai/gpt-oss-120b`, fallback `openai/gpt-oss-20b`) · **Live:** [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)
 
 Each step shows the request, written up in English as a structured prompt, followed by what it produced. The prompts the app itself sends to the model are at the end: [In-app agent prompts](#in-app-agent-prompts).
 
@@ -22,6 +22,7 @@ Each step shows the request, written up in English as a structured prompt, follo
 | 9 | GitHub repo | Public repo `quorum` |
 | 10 | Guard the reserve | Budget guard after every fix, 25 tests |
 | 11 | Submission-ready docs | This log and the README, with diagrams and screenshots |
+| 12 | Live link, demo GIF, reviewer guide | GIF of a run on the deployed app, rubric-to-evidence table |
 
 ---
 
@@ -137,6 +138,16 @@ Live runs against Groq showed problems that offline tests couldn't. Each one bec
 > **Requirements:** full Mermaid diagrams of the system and the agent loop, real screenshots, requirement-by-requirement coverage, and every claim backed by the live app.
 
 **Produced:** the README's architecture, sequence and review-loop diagrams, screenshots from a live run, the requirement coverage table, a real-run summary, and this log's step table and prompt-technique notes.
+
+---
+
+## 12. Live link, demo GIF and reviewer guide
+
+> **Goal:** Now that the app is deployed, make the README stronger for judging, and fast.
+> **Requirements:** a GIF of the app in action at the top, full detail, a professional finish, the live link wherever it is needed; polish this log as well.
+> **Done when:** a reviewer can see a real run in the first screen of the README and find the evidence for every judging criterion in one table.
+
+**Produced:** a GIF recorded on the live deployment (35-guest birthday, ₹25,000: 5 issues caught and fixed, 237 rule checks, 2 review rounds, 19.8 s; the budget guard moved ₹2,000 into the reserve), compressed to 2.6 MB for the repo size limit. Also status badges, a "For reviewers" table mapping each criterion to evidence, a full breakdown of the live run, and the live link here and in the README.
 
 ---
 

@@ -2,15 +2,39 @@
 
 > Three AI agents plan your college fest, workshop, birthday or wedding. One plans, one builds, and one tries to break the plan. **No plan ships without a quorum**: the work goes back and forth until the schedule, budget split and checklist actually hold up.
 
-**🔗 Live app:** LIVE_URL_TBD · **💻 Code:** [github.com/Harshraj9142/quorum](https://github.com/Harshraj9142/quorum) · **📝 Prompt log:** [PROMPTS.md](PROMPTS.md) · **🤖 Agent prompts:** [`prompts/`](prompts/) · **💼 LinkedIn:** LINKEDIN_URL_TBD
+<p>
+  <a href="https://quorum-trio.vercel.app/"><img alt="Live on Vercel" src="https://img.shields.io/badge/live-quorum--trio.vercel.app-111?logo=vercel&logoColor=white"></a>
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
+  <img alt="Groq gpt-oss-120b" src="https://img.shields.io/badge/Groq-gpt--oss--120b-F55036">
+  <img alt="25 tests passing" src="https://img.shields.io/badge/tests-25%20passing-2ea44f?logo=vitest&logoColor=white">
+  <img alt="Built at PromptWars 2026" src="https://img.shields.io/badge/PromptWars-9%20Dec%202026-6f42c1">
+</p>
 
-![The agent room: Examiner sends the plan back, Analyst fixes the schedule, budget and checklist](docs/screenshots/agent-room.jpg)
+**🔗 Live app: [quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** · **▶️ Planner: [quorum-trio.vercel.app/app](https://quorum-trio.vercel.app/app)** · **📝 Prompt log:** [PROMPTS.md](PROMPTS.md) · **🤖 Agent prompts:** [`prompts/`](prompts/) · **💼 LinkedIn:** LINKEDIN_URL_TBD
+
+![Live demo: a birthday party planned on the deployed app. Chair assigns, Analyst delivers, Examiner sends work back, the budget guard steps in, and the plan is signed off with schedule, budget and review log](docs/demo.gif)
+
+<sub>Recorded on the live deployment: 35-guest birthday, ₹25,000 → 5 issues caught, 5 fixed, 237 rule checks, 2 review rounds, 7 model calls, 19.8 s.</sub>
 
 ---
 
 ## Contents
 
-[The challenge](#the-challenge) · [Meet the agents](#meet-the-agents) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Requirement coverage](#requirement-coverage) · [What makes it different](#what-makes-it-different) · [A real run](#a-real-run) · [Quality and safety](#quality-safety-and-accessibility) · [How it was built](#how-it-was-built-with-ai) · [Run it locally](#run-it-locally)
+[For reviewers](#for-reviewers) · [The challenge](#the-challenge) · [Meet the agents](#meet-the-agents) · [Try it in 60 seconds](#try-it-in-60-seconds) · [How it works](#how-it-works) · [Requirement coverage](#requirement-coverage) · [What makes it different](#what-makes-it-different) · [A real run](#a-real-run) · [Quality and safety](#quality-safety-and-accessibility) · [How it was built](#how-it-was-built-with-ai) · [Run it locally](#run-it-locally)
+
+## For reviewers
+
+Where to find the evidence for each judging criterion.
+
+| Criterion | What to look at | Where |
+| --- | --- | --- |
+| **Creativity & innovation** | The skeptic doesn't trust the model with maths: rule checks run in code and Examiner gets the results as facts. Named agents with a visible, traceable back-and-forth | [What makes it different](#what-makes-it-different) · [`lib/validators.ts`](lib/validators.ts) |
+| **Problem-solving** | A review loop that is guaranteed to end (at most 3 reviews, shrinking scope each round), a budget guard after every fix, a safety repair, model fallback and offline agents | [Why the loop converges](#why-the-loop-converges) · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
+| **Output quality** | Every plan adds up to the rupee, keeps a reserve of at least 5% and has no clashing slots. It exports to calendar, PDF, text or JSON | [Live app](https://quorum-trio.vercel.app/app) · [A real run](#a-real-run) |
+| **Prompt clarity** | Every build step as a structured prompt (Goal / Requirements / Done when) plus the in-app prompts with the techniques used | [PROMPTS.md](PROMPTS.md) · [`prompts/`](prompts/) |
+| **Accuracy & relevance** | Each line of the brief mapped to a feature, with links to the code | [Requirement coverage](#requirement-coverage) |
+| **Presentation** | A live demo GIF, three Mermaid diagrams, screenshots and a disclosure of what was built before the event | This README · [landing page](https://quorum-trio.vercel.app/) |
 
 ## The challenge
 
@@ -30,7 +54,7 @@ In Quorum the three roles have names. The app always shows the official role nex
 
 ## Try it in 60 seconds
 
-1. Open the live app and press **Open the app**.
+1. Open **[quorum-trio.vercel.app](https://quorum-trio.vercel.app/)** and press **Open the app** (or go straight to [/app](https://quorum-trio.vercel.app/app)).
 2. Click an example such as **College tech fest**, or type your own event, then press **Plan my event**.
 3. Watch the **agent room**: Chair assigns, Analyst delivers, Examiner flags problems and sends them back, Analyst fixes them.
 4. When it signs off, open the **Review log** tab to see every issue, which round fixed it and the before → after change. Then press **Add to calendar**.
@@ -146,7 +170,7 @@ The first review sends everything back. Later reviews mainly verify earlier fixe
 | …and sends work back to be fixed | Flagged sections go back with exact instructions; every fix is re-checked by code and verified by the reviewer, for up to 3 reviews | Agent room → "sent back" / "fixed" · [`lib/orchestrator.ts`](lib/orchestrator.ts) |
 | Schedule, budget split, checklist | Timeline, a budget bar and table that add up to the rupee, and a checklist grouped by due date | Results tabs · [`components/Results.tsx`](components/Results.tsx) |
 | Practical, checked, ready to use | No hard rule failures in a finished plan. Export to calendar (.ics), print/PDF, copy as text, download JSON, tick tasks off (saved in your browser) | Results → action buttons · [`lib/export.ts`](lib/export.ts) |
-| Deployed | Next.js on Vercel | LIVE_URL_TBD |
+| Deployed | Next.js on Vercel, Groq key held on the server only | [quorum-trio.vercel.app](https://quorum-trio.vercel.app/) |
 
 ## What makes it different
 
@@ -158,15 +182,28 @@ The first review sends everything back. Later reviews mainly verify earlier fixe
 
 ## A real run
 
-From a test run: an 8-year-old's terrace birthday, 35 guests, ₹25,000.
+**On the live deployment** (the GIF above): an 8-year-old's terrace birthday, 35 guests, ₹25,000.
 
-| Round | Examiner flagged | Analyst fixed |
-| --- | --- | --- |
-| Review 1 | Volunteer roles miss child supervision | Added a volunteer to watch the children during play and food |
-| Review 2 | No first-aid kit; no rain plan for the terrace | Added a first-aid kit and a rain canopy, each with a due date |
-| Review 3 | Rule checks clean, 3 of 3 issues fixed | Signed off |
+| | Result |
+| --- | --- |
+| Issues caught / fixed | **5 / 5**, all fixed in round 2 |
+| Rule checks run in code | **237** |
+| Review rounds | **2** (signed off when every rule check and the risk review came back clean) |
+| Model calls · time | **7** · **19.8 s** (Groq `gpt-oss-120b`) |
+| Budget guard | The fix left ₹2,000 unallocated, so the guard put it into the reserve: lines + reserve = exactly ₹25,000 |
 
-A college tech fest run (400 guests, ₹1,50,000) caught 10 issues in 3 reviews with 383 rule checks, using 9 model calls in about 53 seconds. In that run the budget guard also moved ₹5,000 of unallocated money into the reserve.
+What Examiner caught, and what Analyst changed:
+
+| Examiner flagged | Analyst fixed (before → after) |
+| --- | --- |
+| **Major** · food at ₹11,250 (45%) leaves little room beyond the reserve | Catering ₹11,250 → ₹9,000 (₹257 per guest) |
+| Minor · the decorations line is below the ₹5,250 estimate for rentals | Decorations and rentals ₹5,000 → ₹5,250 |
+| Minor · check that the magician's 1-hour show fits the schedule | Magician moved to 17:45–18:45, free play and music after it |
+| Minor · a 45-minute setup is tight for 35 guests and food stations | Setup 15:00–15:45 → 15:00–16:00, with a buffer after it |
+| Minor · the cleanup slot is tight | Cleanup 19:45–21:00 → 19:30–21:00 |
+| *(budget guard, in code)* | Reserve ₹2,500 → ₹4,500 so lines + reserve stay at ₹25,000 |
+
+**Earlier test runs:** a college tech fest (400 guests, ₹1,50,000) caught 10 issues in 3 reviews with 383 rule checks, using 9 model calls in about 53 seconds; the budget guard moved ₹5,000 of unallocated money into the reserve. Another birthday run added child supervision, a first-aid kit and a rain canopy over three reviews.
 
 ## Quality, safety and accessibility
 
@@ -220,7 +257,7 @@ lib/                 orchestrator, validators (rule checks, budget guard, safety
 lib/agents/          model-backed and offline versions of the three agents (one shared interface)
 prompts/             Chair, Analyst and Examiner prompts + JSON response schemas
 tests/               Vitest suites
-docs/screenshots/    images used in this README
+docs/                demo.gif and screenshots used in this README
 public/brand/        landing photos
 ```
 
@@ -228,4 +265,4 @@ public/brand/        landing photos
 
 - ✅ Working: the full three-agent loop with live streaming, rule checks, AI review, send-back and re-verification, the budget guard, exports and the offline fallback.
 - ⚠️ Costs are model estimates, not live vendor quotes. Plans cover single-day events.
-- ⏱️ On Groq's free tier a plan takes about 45–90 seconds because of per-minute token limits. The agent room shows progress the whole time.
+- ⏱️ A plan takes about 20–90 seconds depending on Groq's per-minute token limits (the live run above took 19.8 s). The agent room shows progress the whole time.
